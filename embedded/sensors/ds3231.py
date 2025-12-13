@@ -1,4 +1,4 @@
-from bp.lib.ds3231_gen import DS3231
+from embedded.lib.ds3231_gen import DS3231
 import machine
 from machine import I2C, Pin
 

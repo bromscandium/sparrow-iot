@@ -1,3 +1,3 @@
 import sys
-sys.path.append('/Caprive_Portal')
+sys.path.append('/')
 import main

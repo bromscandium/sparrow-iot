@@ -1,7 +1,7 @@
 import json
 import os
 
-SETTINGS_PATH = "bp/settings.json"
+SETTINGS_PATH = "embedded/settings.json"
 
 DEFAULT_SETTINGS = {
     "wifi_ssid": "",

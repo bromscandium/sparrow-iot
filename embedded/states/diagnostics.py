@@ -1,4 +1,4 @@
-from bp.fsm import State
+from embedded.fsm import State
 
 class Diagnostics(State):
     def run(self):

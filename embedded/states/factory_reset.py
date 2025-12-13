@@ -1,4 +1,4 @@
-from bp.fsm import State
+from embedded.fsm import State
 import os
 
 class FactoryReset(State):

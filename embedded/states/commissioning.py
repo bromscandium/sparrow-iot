@@ -1,10 +1,10 @@
-from bp.fsm import State
-from bp.boot import load_settings
-from bp.sensors.ds3231 import RTCManager
+from embedded.fsm import State
+from embedded.boot import load_settings
+from embedded.sensors.ds3231 import RTCManager
 import network
 import time
 import machine
-from bp.webapp.state import wifi_status, set_wifi_status, mark_ap_initialized
+from embedded.webapp.state import wifi_status, set_wifi_status, mark_ap_initialized
 
 
 class Commissioning(State):

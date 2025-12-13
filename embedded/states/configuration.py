@@ -1,8 +1,8 @@
-from bp.fsm import State
+from embedded.fsm import State
 import network
-from bp.webapp.app import start_webapp, config_saved
+from embedded.webapp.app import start_webapp, config_saved
 import time
-from bp.webapp.state import is_ap_initialized, mark_ap_initialized, set_wifi_status
+from embedded.webapp.state import is_ap_initialized, mark_ap_initialized, set_wifi_status
 
 
 
@@ -16,7 +16,7 @@ class Configuration(State):
         if not is_ap_initialized():
             print("[CONFIGURATION] Starting AP for the FIRST time...")
             ap.active(True)
-            ap.config(ssid="valhala", key="12345678")
+            ap.config(ssid="valhala2", key="12345678")
             mark_ap_initialized(True)
         else:
             print("[CONFIGURATION] AP already initialized → not restarting")

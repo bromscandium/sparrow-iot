@@ -1,6 +1,7 @@
 import os
 import json
-from bp.sensors.ds3231 import RTCManager
+from embedded.sensors.ds3231 import RTCManager
+from embedded.boot import load_settings
 
 class State:
     def __init__(self, fsm):
@@ -28,11 +29,11 @@ class FSM:
         
         
     def load_settings(self):
-        if "settings.json" not in os.listdir("bp"):
+        if "settings.json" not in os.listdir("embedded"):
             return {}
 
         try:
-            with open("bp/settings.json", "r") as f:
+            with open("embedded/settings.json", "r") as f:
                 return json.load(f)
         except:
             return {}

@@ -1,16 +1,16 @@
-from bp.fsm import FSM
+from embedded.fsm import FSM
 
-from bp.states.init import Init
-from bp.states.configuration import Configuration
-from bp.states.commissioning import Commissioning
-from bp.states.diagnostics import Diagnostics
-# from bp.states.operation import Operation
-# from bp.states.connect_network import ConnectNetwork
-# from bp.states.publish_data import PublishData
-# from bp.states.ota import OTA
-# from bp.states.sleep import Sleep
-# from bp.states.error import Error
-from bp.states.factory_reset import FactoryReset
+from embedded.states.init import Init
+from embedded.states.configuration import Configuration
+from embedded.states.commissioning import Commissioning
+from embedded.states.diagnostics import Diagnostics
+# from embedded.states.operation import Operation
+# from embedded.states.connect_network import ConnectNetwork
+# from embedded.states.publish_data import PublishData
+# from embedded.states.ota import OTA
+# from embedded.states.sleep import Sleep
+# from embedded.states.error import Error
+from embedded.states.factory_reset import FactoryReset
 
 
 def create_fsm():

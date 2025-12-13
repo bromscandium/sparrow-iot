@@ -1,0 +1,75 @@
+<article>
+    <header>
+        <h2>Diagnostics</h2>
+    </header>
+
+    <h3>Connected Sensors</h3>
+    <table id="sensorsTable">
+        <tbody>
+        <tr>
+            <td colspan="2" style="text-align: center; color: var(--text-tertiary);">Loading sensors...</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Button Monitor</h3>
+    <table>
+        <tbody>
+        <tr>
+            <th>Status</th>
+            <td id="buttonStatus">Monitoring...</td>
+        </tr>
+        <tr>
+            <th>Last Press</th>
+            <td id="buttonTime">-</td>
+        </tr>
+        </tbody>
+    </table>
+</article>
+
+<script>
+    async function updateDiagnostics() {
+        try {
+            const response = await fetch('/api/diagnostics');
+            const data = await response.json();
+
+            const sensorsTable = document.getElementById('sensorsTable').getElementsByTagName('tbody')[0];
+            if (data.sensors && data.sensors.length > 0) {
+                sensorsTable.innerHTML = data.sensors.map(sensor => `
+                    <tr>
+                        <th>${sensor.name}</th>
+                        <td>
+                            <span style="color: ${sensor.working ? 'var(--success)' : 'var(--error)'};">
+                                ${sensor.working ? 'Working' : 'Not detected'}
+                            </span>
+                            <span style="color: var(--text-tertiary); margin-left: 0.5rem;">(${sensor.type})</span>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                sensorsTable.innerHTML = `
+                    <tr>
+                        <td colspan="2" style="text-align: center; color: var(--error);">No sensors detected</td>
+                    </tr>
+                `;
+            }
+
+            const buttonStatus = document.getElementById('buttonStatus');
+            const buttonTime = document.getElementById('buttonTime');
+
+            if (data.last_button_press) {
+                buttonStatus.innerHTML = '<span style="color: var(--success);">Pressed</span>';
+                buttonTime.textContent = data.last_button_press;
+            } else {
+                buttonStatus.innerHTML = '<span style="color: var(--text-tertiary);">No press detected</span>';
+                buttonTime.textContent = '-';
+            }
+
+        } catch (error) {
+            console.error('Diagnostics update failed:', error);
+        }
+    }
+
+    updateDiagnostics();
+    setInterval(updateDiagnostics, 2000);
+</script>

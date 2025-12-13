@@ -1,0 +1,20 @@
+<article>
+    <header>
+        <h2>Wi-Fi Setup</h2>
+    </header>
+    <p>Configure Wi-Fi credentials and MQTT server settings.</p>
+
+    <form action="/setup" method="post">
+        <label for="wifi_ssid">
+            Wi-Fi SSID
+            <input type="text" id="wifi_ssid" name="wifi_ssid" value="{{wifi_ssid}}" required>
+        </label>
+
+        <label for="wifi_password">
+            Wi-Fi Password
+            <input type="password" id="wifi_password" name="wifi_password" value="{{wifi_password}}" required>
+        </label>
+        
+        <button type="submit">Save Configuration</button>
+    </form>
+</article>
