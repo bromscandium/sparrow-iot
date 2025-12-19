@@ -3,20 +3,20 @@ import os
 
 class FactoryReset(State):
     def run(self):
-        print("[FACTORY RESET] Выполняем сброс устройства к заводским настройкам...")
+        print("[FACTORY RESET] Performing device factory reset...")
 
         try:
             if "settings.json" in os.listdir():
                 os.remove("settings.json")
-                print("[FACTORY RESET] settings.json удалён")
+                print("[FACTORY RESET] settings.json deleted")
         except Exception as e:
-            print("[FACTORY RESET] Ошибка удаления настроек:", e)
+            print("[FACTORY RESET] Settings deletion error:", e)
 
-        # Здесь позже:
-        #  - очистка логов
-        #  - сброс датчиков
-        #  - сброс Wi-Fi настроек
-        #  - сброс счётчиков batch и т.д.
+        # TODO later:
+        #  - clear logs
+        #  - reset sensors
+        #  - reset Wi-Fi settings
+        #  - reset batch counters etc.
 
-        print("[FACTORY RESET] Сброс завершён → Init")
+        print("[FACTORY RESET] Reset completed → Init")
         self.next("init")

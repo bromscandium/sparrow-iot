@@ -7,9 +7,9 @@
     <link rel="stylesheet" href="/static/styles/global.css">
 </head>
 <body>
-<div class="sidebar-trigger"></div>
 <nav class="sidebar">
     <div class="logo">
+        <img src="/static/icons/favicon.svg" class="logo-icon" alt="">
         <div class="logo-text">Sparrow IoT</div>
     </div>
 
@@ -45,7 +45,9 @@
         </a>
     </div>
 </nav>
-
+<button class="menu-toggle" onclick="toggleMenu()">
+    <span></span>
+</button>
 <div class="main-content">
     <div class="content-wrapper">
         {{content}}
@@ -53,11 +55,28 @@
 </div>
 
 <script>
-    const currentPath = window.location.pathname;
-    document.querySelectorAll('.nav-item').forEach(item => {
-        if (item.getAttribute('href') === currentPath) {
-            item.classList.add('active');
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.createElement('div');
+
+        overlay.className = 'sidebar-overlay';
+        document.body.appendChild(overlay);
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('sidebar-open');
+            overlay.classList.toggle('active');
         }
+
+        menuToggle.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPath) {
+                item.classList.add('active');
+            }
+        });
     });
 </script>
 </body>

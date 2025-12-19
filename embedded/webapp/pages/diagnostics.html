@@ -1,75 +1,52 @@
 <article>
-    <header>
-        <h2>Diagnostics</h2>
-    </header>
+    <h1>System Diagnostics</h1>
+    <p>Real-time sensor and hardware status monitoring.</p>
 
-    <h3>Connected Sensors</h3>
-    <table id="sensorsTable">
-        <tbody>
-        <tr>
-            <td colspan="2" style="text-align: center; color: var(--text-tertiary);">Loading sensors...</td>
-        </tr>
-        </tbody>
-    </table>
+    <div id="sensor-grid"
+         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 2rem 0;">
+    </div>
 
-    <h3>Button Monitor</h3>
-    <table>
-        <tbody>
-        <tr>
-            <th>Status</th>
-            <td id="buttonStatus">Monitoring...</td>
-        </tr>
-        <tr>
-            <th>Last Press</th>
-            <td id="buttonTime">-</td>
-        </tr>
-        </tbody>
-    </table>
+    <h2>Button Status</h2>
+    <div class="alert alert-warning">
+        <h3>Button GP20</h3>
+        <p>Press count: <strong id="gp20-count">0</strong></p>
+        <p>Last press: <span id="gp20-time">Never</span></p>
+    </div>
+
+    <button onclick="location.reload()" class="button">Refresh Diagnostics</button>
 </article>
 
 <script>
-    async function updateDiagnostics() {
+    async function loadDiagnostics() {
         try {
             const response = await fetch('/api/diagnostics');
             const data = await response.json();
 
-            const sensorsTable = document.getElementById('sensorsTable').getElementsByTagName('tbody')[0];
-            if (data.sensors && data.sensors.length > 0) {
-                sensorsTable.innerHTML = data.sensors.map(sensor => `
-                    <tr>
-                        <th>${sensor.name}</th>
-                        <td>
-                            <span style="color: ${sensor.working ? 'var(--success)' : 'var(--error)'};">
-                                ${sensor.working ? 'Working' : 'Not detected'}
-                            </span>
-                            <span style="color: var(--text-tertiary); margin-left: 0.5rem;">(${sensor.type})</span>
-                        </td>
-                    </tr>
-                `).join('');
-            } else {
-                sensorsTable.innerHTML = `
-                    <tr>
-                        <td colspan="2" style="text-align: center; color: var(--error);">No sensors detected</td>
-                    </tr>
-                `;
+            const grid = document.getElementById('sensor-grid');
+            grid.innerHTML = '';
+
+            data.sensors.forEach(sensor => {
+                const card = document.createElement('div');
+                card.className = sensor.working ? 'alert alert-success' : 'alert alert-error';
+                card.innerHTML = `
+                <h3>${sensor.working ? '✓' : '✗'} ${sensor.name}</h3>
+                <p>Type: ${sensor.type}</p>
+                <p>Value: <strong>${sensor.value}</strong></p>
+            `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('gp20-count').textContent = data.button.gp20.count;
+
+            if (data.button.gp20.last_press) {
+                const date20 = new Date(data.button.gp20.last_press * 1000);
+                document.getElementById('gp20-time').textContent = date20.toLocaleString();
             }
-
-            const buttonStatus = document.getElementById('buttonStatus');
-            const buttonTime = document.getElementById('buttonTime');
-
-            if (data.last_button_press) {
-                buttonStatus.innerHTML = '<span style="color: var(--success);">Pressed</span>';
-                buttonTime.textContent = data.last_button_press;
-            } else {
-                buttonStatus.innerHTML = '<span style="color: var(--text-tertiary);">No press detected</span>';
-                buttonTime.textContent = '-';
-            }
-
         } catch (error) {
-            console.error('Diagnostics update failed:', error);
+            console.error('Failed to load diagnostics:', error);
         }
     }
 
-    updateDiagnostics();
-    setInterval(updateDiagnostics, 2000);
+    loadDiagnostics();
+    setInterval(loadDiagnostics, 3000);
 </script>

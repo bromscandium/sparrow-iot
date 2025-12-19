@@ -1,1 +1,10 @@
-{"wifi_ssid": "w-kmt32", "wifi_password": "185832.Kra.M"}
+{
+  "wifi_ssid": "Samsung",
+  "wifi_password": "nxv5yvgi",
+  "mqtt_server": "147.232.205.176",
+  "mqtt_port": 8883,
+  "mqtt_user": "student",
+  "mqtt_password": "dgRk9cQ8sU4fCO",
+  "mqtt_ssl": true,
+  "mqtt_cert": null
+}

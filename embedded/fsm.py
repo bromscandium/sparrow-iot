@@ -1,7 +1,7 @@
 import os
 import json
 from embedded.sensors.ds3231 import RTCManager
-from embedded.boot import load_settings
+
 
 class State:
     def __init__(self, fsm):
@@ -19,15 +19,13 @@ class FSM:
         self.states = {}
         self.current_state = None
         self.settings = self.load_settings()
-        
-        # RTCManager
+
         try:
             self.rtc = RTCManager()
             print("[FSM] RTCManager initialized")
         except Exception as e:
             print("[FSM] RTC initialization error:", e)
-        
-        
+
     def load_settings(self):
         if "settings.json" not in os.listdir("embedded"):
             return {}
@@ -38,15 +36,12 @@ class FSM:
         except:
             return {}
 
-
     def add_state(self, name, state_obj):
         self.states[name] = state_obj
 
-
     def change_state(self, name):
-        print(f"\n→ Переход в состояние: {name}")
+        print(f"\nSwitching to state: {name}")
         self.current_state = self.states[name]
-
 
     def run(self):
         while True:

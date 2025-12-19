@@ -1,29 +1,26 @@
 <article>
-    <header>
-        <h2>System Information</h2>
-    </header>
-
+    <h1>System Information</h1>
     <table>
         <tbody>
-            <tr>
-                <th>Uptime</th>
-                <td>{{uptime}} seconds</td>
-            </tr>
-            <tr>
-                <th>CPU Frequency</th>
-                <td>{{cpu}} MHz</td>
-            </tr>
-            <tr>
-                <th>Last Reset Cause</th>
-                <td>Code: {{reset}}</td>
-            </tr>
-            <tr>
-                <th>Application Version</th>
-                <td>1.0.0</td>
-            </tr>
+        <tr>
+            <th>Uptime</th>
+            <td>{{uptime}} seconds</td>
+        </tr>
+        <tr>
+            <th>CPU Frequency</th>
+            <td>{{cpu}} MHz</td>
+        </tr>
+        <tr>
+            <th>Last Reset Cause</th>
+            <td>Code: {{reset}}</td>
+        </tr>
+        <tr>
+            <th>Application Version</th>
+            <td>1.0.0</td>
+        </tr>
         </tbody>
     </table>
 
     <h3>Actions</h3>
-    <button onclick="if(confirm('Reboot device?')) fetch('/api/reboot')" class="secondary">Reboot Device</button>
+    <button onclick="fetch('/api/reboot', {method: 'POST'})">Reboot Device</button>
 </article>

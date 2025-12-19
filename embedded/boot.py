@@ -5,7 +5,13 @@ SETTINGS_PATH = "embedded/settings.json"
 
 DEFAULT_SETTINGS = {
     "wifi_ssid": "",
-    "wifi_password": ""
+    "wifi_password": "",
+    "mqtt_server": "",
+    "mqtt_port": "",
+    "mqtt_user": "",
+    "mqtt_password": "",
+    "mqtt_ssl": False,
+    "mqtt_cert": None
 }
 
 
@@ -33,4 +39,3 @@ def load_settings():
 def save_settings(data: dict):
     with open(SETTINGS_PATH, "w") as f:
         json.dump(data, f)
-
