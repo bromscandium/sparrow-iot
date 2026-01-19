@@ -1,8 +1,15 @@
-import { UserSchema } from '@/interfaces';
+import { UserSchema, UserPreferences } from '@/interfaces';
 
 interface MockUser extends UserSchema {
   password: string;
 }
+
+const defaultPreferences: UserPreferences = {
+  theme: 'light',
+  language: 'en',
+  notifications: 'toast',
+  displayFormat: 'default',
+};
 
 export const mockUsers: MockUser[] = [
   {
@@ -13,6 +20,7 @@ export const mockUsers: MockUser[] = [
     avatar: undefined,
     createdAt: '2024-01-15T10:00:00.000Z',
     role: 'admin',
+    preferences: { ...defaultPreferences },
   },
   {
     id: 'user-2',
@@ -22,6 +30,7 @@ export const mockUsers: MockUser[] = [
     avatar: undefined,
     createdAt: '2024-02-20T14:30:00.000Z',
     role: 'user',
+    preferences: { ...defaultPreferences },
   },
   {
     id: 'user-3',
@@ -31,6 +40,7 @@ export const mockUsers: MockUser[] = [
     avatar: undefined,
     createdAt: '2024-03-10T09:15:00.000Z',
     role: 'user',
+    preferences: { ...defaultPreferences },
   },
   {
     id: 'user-4',
@@ -40,6 +50,7 @@ export const mockUsers: MockUser[] = [
     avatar: undefined,
     createdAt: '2024-06-01T12:00:00.000Z',
     role: 'user',
+    preferences: { ...defaultPreferences },
   },
 ];
 
@@ -86,6 +97,7 @@ export const addMockUser = (data: { email: string; password: string; name: strin
     avatar: undefined,
     createdAt: new Date().toISOString(),
     role: 'user',
+    preferences: { ...defaultPreferences },
   };
 
   mockUsers.push(newUser);

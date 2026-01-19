@@ -1,7 +1,7 @@
 'use client';
 
 import { Box } from '@mui/material';
-import Sidebar from '@/components/Layouts/Sidebar';
+import {Sidebar} from '@/components/common/sidebar/Sidebar';
 
 export default function PrivateLayout({
     children,

@@ -13,6 +13,12 @@ export const mockDevices: DeviceSchema[] = [
     isOnline: true,
     lastSeen: new Date().toISOString(),
     sensorList: getSensorsByIds(['temp-01', 'humid-01', 'light-01', 'press-01']),
+    notifications: {
+      alertsEnabled: true,
+      emailNotifications: false,
+      inAppNotifications: true,
+    },
+    autoUpdateFirmware: false,
   },
   {
     id: '2',
@@ -21,6 +27,12 @@ export const mockDevices: DeviceSchema[] = [
     isOnline: true,
     lastSeen: new Date().toISOString(),
     sensorList: getSensorsByIds(['temp-01', 'humid-01']),
+    notifications: {
+      alertsEnabled: true,
+      emailNotifications: false,
+      inAppNotifications: true,
+    },
+    autoUpdateFirmware: false,
   },
   {
     id: '3',
@@ -29,5 +41,11 @@ export const mockDevices: DeviceSchema[] = [
     isOnline: false,
     lastSeen: new Date(Date.now() - 3600000).toISOString(),
     sensorList: getSensorsByIds(['temp-01', 'press-01']),
+    notifications: {
+      alertsEnabled: true,
+      emailNotifications: false,
+      inAppNotifications: true,
+    },
+    autoUpdateFirmware: false,
   },
 ];

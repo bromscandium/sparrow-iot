@@ -1,34 +1,19 @@
-// Common components
-export * from './Common';
-
-// Cards
-export { SensorCard } from './Cards/SensorCard';
-
-// Devices
-export { DeviceSettings } from './Devices/DeviceSettings';
-
-// Forms
-export { AuthForm } from './Forms/AuthForm';
-export type { AuthFieldConfig, AuthFormProps } from './Forms/AuthForm';
-export { UserForm } from './Forms/UserForm';
-export { DeviceForm } from './Forms/DeviceForm';
-
-// Layouts
-export { default as Sidebar } from './Layouts/Sidebar';
-
-// Screens
-export { ErrorScreen } from './Screens/ErrorScreen';
-export { LoadingScreen } from './Screens/LoadingScreen';
-
-// Sections
-export { Preferences } from './Sections/Preferences';
-export { Security } from './Sections/Security';
-export { Session } from './Sections/Session';
-export { default as GeneralSection } from './Sections/GeneralSection';
-export { UserInfo } from './Sections/UserInfo';
-
-// Sensors
-export { SensorHeader } from './Sensors/SensorHeader';
-export { SensorChartBlock } from './Sensors/SensorChartBlock';
-export { RightColumn } from './Sensors/RightColumn';
-export { iconMap, getActivityIcon, getIconSmall } from './Sensors/SensorIcons';
+export * from './common';
+export { SensorCard } from '@/components/pages/deviceDashboard/SensorCard';
+export { DeviceCard } from '@/components/pages/devices/DeviceCard';
+export { DeviceSettings } from '@/components/pages/deviceSettings/DeviceSettings';
+export { AuthForm } from '@/components/common/forms/AuthForm';
+export type { AuthFieldConfig, AuthFormProps } from '@/components/common/forms/AuthForm';
+export { UserForm } from '@/components/common/forms/UserForm';
+export { DeviceForm } from '@/components/common/forms/DeviceForm';
+export { Sidebar } from '@/components/common/sidebar/Sidebar';
+export { ErrorScreen } from '@/components/common/screens/ErrorScreen';
+export { LoadingScreen } from '@/components/common/screens/LoadingScreen';
+export { Preferences } from '@/components/pages/profile/Preferences';
+export { Security } from '@/components/pages/profile/Security';
+export { Session } from '@/components/pages/profile/Session';
+export { GeneralSection } from '@/components/pages/deviceDashboard/GeneralSection';
+export { UserInfo } from '@/components/pages/profile/UserInfo';
+export { SensorHeader } from '@/components/pages/sensorDashboard/SensorHeader';
+export { SensorChart } from '@/components/pages/sensorDashboard/SensorChart';
+export { SensorSidebar } from '@/components/pages/sensorDashboard/SensorSidebar';

@@ -2,7 +2,7 @@
 
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { AuthForm, AuthFieldConfig } from '@/components/Forms/AuthForm';
+import { AuthForm, AuthFieldConfig } from '@/components/common/forms/AuthForm';
 import { validateAuthForm, AuthFieldType } from '@/helpers/validators';
 import {
   setRegisterEmail,

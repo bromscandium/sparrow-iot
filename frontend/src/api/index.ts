@@ -1,5 +1,4 @@
 export { authApi } from './auth';
-export { devicesApi } from './devices';
-export { sensorsApi } from './sensors';
+export { deviceApi } from './device';
+export { sensorApi } from './sensor';
 export { userApi } from './user';
-export { preferencesApi } from './preferences';

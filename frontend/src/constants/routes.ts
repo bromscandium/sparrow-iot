@@ -4,4 +4,5 @@ export const Routes = {
   Register: { href: '/auth/register' },
   Devices: { href: '/devices' },
   Profile: { href: '/profile' },
+  Settings: { href: '/settings' },
 };

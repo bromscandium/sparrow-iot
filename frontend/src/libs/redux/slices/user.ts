@@ -60,6 +60,17 @@ const userSlice = createSlice({
     setUser: (state, action: PayloadAction<UserSchema | null>) => {
       state.currentUser = action.payload;
     },
+    updateUser: (state, action: PayloadAction<UserUpdate>) => {
+      if (state.currentUser) {
+        state.currentUser = {
+          ...state.currentUser,
+          ...action.payload,
+          preferences: action.payload.preferences
+            ? { ...state.currentUser.preferences, ...action.payload.preferences }
+            : state.currentUser.preferences,
+        };
+      }
+    },
     logout: (state) => {
       state.currentUser = null;
       state.error = undefined;
@@ -97,5 +108,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setUser, logout, clearError } = userSlice.actions;
+export const { setUser, updateUser, logout, clearError } = userSlice.actions;
 export const userReducer = userSlice.reducer;
