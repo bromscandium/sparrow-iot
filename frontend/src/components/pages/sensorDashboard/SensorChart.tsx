@@ -1,12 +1,12 @@
 import { memo } from 'react';
 import { Card, CardContent } from '@mui/material';
-import type { SensorSchema, SensorReading } from '@/interfaces';
+import type { SensorRead, SensorReading } from '@/interfaces';
 import type { TimeRange, ChartStats, HoveredPointData } from '@/helpers';
 import { CurrentStatus } from './CurrentStatus';
 import { HistoricalData } from './HistoricalData';
 
 interface SensorChartProps {
-    sensor: SensorSchema;
+    sensor: SensorRead;
     timeRange: TimeRange;
     stats: ChartStats;
     chartData: SensorReading[];

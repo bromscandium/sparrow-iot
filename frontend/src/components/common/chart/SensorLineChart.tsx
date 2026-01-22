@@ -6,7 +6,7 @@ import type { HoveredPointData } from '@/helpers';
 interface SensorLineChartProps {
     data: SensorReading[];
     color: string;
-    sensorId: string;
+    sensorId: number | string;
     unit: string;
     minValue: number;
     maxValue: number;

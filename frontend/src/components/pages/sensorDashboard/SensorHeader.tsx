@@ -1,11 +1,11 @@
 import { Box, Typography, Chip, IconButton } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import type { SensorSchema, SensorReading } from '@/interfaces';
+import type { SensorRead, SensorReading } from '@/interfaces';
 
 interface SensorHeaderProps {
-    sensor: SensorSchema;
+    sensor: SensorRead;
     isDeviceOnline: boolean;
-    lastReading?: SensorReading;
+    lastReading?: SensorReading | null;
     onBack: () => void;
 }
 

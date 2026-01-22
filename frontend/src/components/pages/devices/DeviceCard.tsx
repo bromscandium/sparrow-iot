@@ -2,11 +2,11 @@
 
 import { Box, Typography, Chip } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { DeviceSchema } from '@/interfaces';
+import type { DeviceRead } from '@/interfaces';
 import { Routes } from '@/constants';
 
 interface DeviceCardProps {
-  device: DeviceSchema;
+  device: DeviceRead;
 }
 
 export const DeviceCard = ({ device }: DeviceCardProps) => {
@@ -38,16 +38,16 @@ export const DeviceCard = ({ device }: DeviceCardProps) => {
           {device.name}
         </Typography>
         <Chip
-          label={device.isOnline ? 'Online' : 'Offline'}
+          label={device.is_online ? 'Online' : 'Offline'}
           size="small"
-          color={device.isOnline ? 'success' : 'error'}
+          color={device.is_online ? 'success' : 'error'}
         />
       </Box>
       <Typography variant="body2" color="text.secondary">
         {device.location}
       </Typography>
       <Typography variant="caption" color="text.secondary">
-        {device.sensorList.length} sensor{device.sensorList.length !== 1 ? 's' : ''}
+        {device.sensors.length} sensor{device.sensors.length !== 1 ? 's' : ''}
       </Typography>
     </Box>
   );

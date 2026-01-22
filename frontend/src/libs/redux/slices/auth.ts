@@ -1,7 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { AuthData, AuthResult, UserSchema, UserCreate } from '@/interfaces';
-import { authApi } from '@/api/auth';
-import { getErrorMessage } from '@/helpers/errorHandler';
+import { LoginRequest, UserRegister } from '@/interfaces/auth';
+import { UserRead } from '@/interfaces';
+import { loginAction, registerAction, logoutAction, refreshTokenAction } from '@/actions/auth';
+import authApi from '@/api/auth';
 
 interface AuthErrors {
   email?: string;
@@ -11,12 +12,12 @@ interface AuthErrors {
   general?: string;
 }
 
-interface LoginFormState extends AuthData {
+interface LoginFormState extends LoginRequest {
   errors: AuthErrors;
   isLoading: boolean;
 }
 
-interface RegisterFormState extends AuthData {
+interface RegisterFormState extends LoginRequest {
   name: string;
   confirmPassword: string;
   errors: AuthErrors;
@@ -24,11 +25,15 @@ interface RegisterFormState extends AuthData {
 }
 
 interface AuthState {
+  user: UserRead | null;
+  isLoading: boolean;
   login: LoginFormState;
   register: RegisterFormState;
 }
 
 const initialState: AuthState = {
+  user: null,
+  isLoading: true,
   login: {
     email: '',
     password: '',
@@ -46,50 +51,49 @@ const initialState: AuthState = {
 };
 
 export const loginThunk = createAsyncThunk<
-  UserSchema,
-  AuthData,
+  UserRead,
+  LoginRequest,
   { rejectValue: string }
 >('auth/login', async (credentials, { rejectWithValue }) => {
-  try {
-    const result: AuthResult = await authApi.login(credentials);
-    if (!result.success || !result.user) {
-      return rejectWithValue(result.error || 'Login failed');
-    }
-    return result.user;
-  } catch (error: unknown) {
-    const message = getErrorMessage(error);
-    return rejectWithValue(message);
+  const result = await loginAction(credentials);
+
+  if (!result.success) {
+    return rejectWithValue(result.error || 'Login failed');
   }
+  return await authApi.me();
 });
 
 export const registerThunk = createAsyncThunk<
-  UserSchema,
-  UserCreate,
+  UserRead,
+  UserRegister,
   { rejectValue: string }
 >('auth/register', async (data, { rejectWithValue }) => {
-  try {
-    const result: AuthResult = await authApi.register(data);
-    if (!result.success || !result.user) {
-      return rejectWithValue(result.error || 'Registration failed');
-    }
-    return result.user;
-  } catch (error: unknown) {
-    const message = getErrorMessage(error);
-    return rejectWithValue(message);
+  const result = await registerAction(data);
+  if (!result.success) {
+    return rejectWithValue(result.error || 'Registration failed');
   }
+  return await authApi.me();
 });
 
 export const logoutThunk = createAsyncThunk<void, void, { rejectValue: string }>(
   'auth/logout',
-  async (_, { rejectWithValue }) => {
-    try {
-      await authApi.logout();
-    } catch (error: unknown) {
-      const message = getErrorMessage(error);
-      return rejectWithValue(message);
-    }
+  async (_, { dispatch }) => {
+    await logoutAction();
+    dispatch({ type: 'RESET' });
   }
 );
+
+export const refreshThunk = createAsyncThunk<
+  UserRead,
+  void,
+  { rejectValue: string }
+>('auth/refresh', async (_, { rejectWithValue }) => {
+  const result = await refreshTokenAction();
+  if (!result.success) {
+    return rejectWithValue(result.error || 'Token refresh failed');
+  }
+  return await authApi.me();
+});
 
 const authSlice = createSlice({
   name: 'auth',
@@ -103,12 +107,6 @@ const authSlice = createSlice({
     },
     setLoginErrors: (state, action: PayloadAction<AuthErrors>) => {
       state.login.errors = action.payload;
-    },
-    setLoginLoading: (state, action: PayloadAction<boolean>) => {
-      state.login.isLoading = action.payload;
-    },
-    resetLoginForm: (state) => {
-      state.login = initialState.login;
     },
     setRegisterEmail: (state, action: PayloadAction<string>) => {
       state.register.email = action.payload;
@@ -125,12 +123,6 @@ const authSlice = createSlice({
     setRegisterErrors: (state, action: PayloadAction<AuthErrors>) => {
       state.register.errors = action.payload;
     },
-    setRegisterLoading: (state, action: PayloadAction<boolean>) => {
-      state.register.isLoading = action.payload;
-    },
-    resetRegisterForm: (state) => {
-      state.register = initialState.register;
-    },
   },
   extraReducers: (builder) => {
     builder
@@ -138,9 +130,11 @@ const authSlice = createSlice({
         state.login.isLoading = true;
         state.login.errors = {};
       })
-      .addCase(loginThunk.fulfilled, (state) => {
+      .addCase(loginThunk.fulfilled, (state, action) => {
         state.login.isLoading = false;
         state.login = initialState.login;
+        state.isLoading = false;
+        state.user = action.payload;
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.login.isLoading = false;
@@ -150,13 +144,26 @@ const authSlice = createSlice({
         state.register.isLoading = true;
         state.register.errors = {};
       })
-      .addCase(registerThunk.fulfilled, (state) => {
+      .addCase(registerThunk.fulfilled, (state, action) => {
         state.register.isLoading = false;
         state.register = initialState.register;
+        state.isLoading = false;
+        state.user = action.payload;
       })
       .addCase(registerThunk.rejected, (state, action) => {
         state.register.isLoading = false;
         state.register.errors = { general: action.payload };
+      })
+      .addCase(logoutThunk.fulfilled, (state) => {
+        state.user = null;
+      })
+      .addCase(refreshThunk.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload;
+      })
+      .addCase(refreshThunk.rejected, (state) => {
+        state.isLoading = false;
+        state.user = null;
       });
   },
 });
@@ -165,15 +172,11 @@ export const {
   setLoginEmail,
   setLoginPassword,
   setLoginErrors,
-  setLoginLoading,
-  resetLoginForm,
   setRegisterEmail,
   setRegisterPassword,
   setRegisterConfirmPassword,
   setRegisterName,
   setRegisterErrors,
-  setRegisterLoading,
-  resetRegisterForm,
 } = authSlice.actions;
 
 export const authReducer = authSlice.reducer;

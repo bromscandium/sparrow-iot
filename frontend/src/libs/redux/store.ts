@@ -1,14 +1,16 @@
 import { combineReducers, configureStore, Reducer, UnknownAction } from '@reduxjs/toolkit';
 import { authReducer } from './slices/auth';
-import { userReducer } from './slices/user';
-import { devicesReducer } from './slices/device';
-import { sensorsReducer } from './slices/sensor';
+import { userReducer } from './slices/users';
+import { devicesReducer } from './slices/devices';
+import { sensorsReducer } from './slices/sensors';
+import { notificationsReducer } from './slices/notifications';
 
 const appReducer = combineReducers({
   auth: authReducer,
   user: userReducer,
   devices: devicesReducer,
   sensors: sensorsReducer,
+  notifications: notificationsReducer,
 });
 
 type AppState = ReturnType<typeof appReducer>;

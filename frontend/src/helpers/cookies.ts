@@ -2,29 +2,36 @@
 
 import { cookies } from 'next/headers';
 
-interface SetCookieParams {
+export interface SetCookieParams {
   name: string;
   value: string;
   maxAge: number;
 }
 
-export const setCookie = async ({ name, value, maxAge }: SetCookieParams) => {
+export interface GetCookieParams {
+  name: string;
+}
+
+export async function setCookie({ name, value, maxAge }: SetCookieParams) {
   const cookieStore = await cookies();
   cookieStore.set(name, value, {
     path: '/',
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge,
+    secure: process.env.NEXT_PUBLIC_NODE_ENV === 'production',
+    maxAge: maxAge,
   });
-};
+}
 
-export const getCookie = async ({ name }: { name: string }) => {
+export async function getCookie({ name }: GetCookieParams): Promise<string | undefined> {
   const cookieStore = await cookies();
   return cookieStore.get(name)?.value;
-};
+}
 
-export const deleteCookie = async ({ name }: { name: string }) => {
+export async function deleteCookie({ name }: GetCookieParams) {
   const cookieStore = await cookies();
-  cookieStore.set(name, '', { path: '/', maxAge: 0 });
-};
+  cookieStore.set(name, '', {
+    path: '/',
+    maxAge: 0,
+  });
+}

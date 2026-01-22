@@ -10,7 +10,6 @@ import {
   setLoginErrors,
   loginThunk,
 } from '@/libs/redux/slices/auth';
-import { setUser } from '@/libs/redux/slices/user';
 import { AppDispatch, RootState } from '@/libs/redux/store';
 import { Routes } from '@/constants';
 
@@ -46,8 +45,7 @@ export default function LoginPage() {
     const result = await dispatch(loginThunk({ email, password }));
 
     if (loginThunk.fulfilled.match(result)) {
-      dispatch(setUser(result.payload));
-      router.push(Routes.Devices.href);
+      router.push(Routes.Home.href);
     }
   };
 

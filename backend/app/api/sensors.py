@@ -1,47 +1,50 @@
-from fastapi import APIRouter, Query, HTTPException
-from fastapi.responses import JSONResponse
-from datetime import datetime
-from typing import Optional
-from app.models.models import Device, Sensor, SensorReading
+from fastapi import APIRouter, Depends
+from app.models import User
+from app.schemas.sensors import SensorCreate, SensorUpdate, SensorRead
+from app.schemas.common import DeletedResponse
+from app.dependencies.auth import get_current_user
+from app.services import sensors as sensor_service
 
-router = APIRouter(prefix="/api/devices")
+router = APIRouter(prefix="/sensors", tags=["Sensors"])
 
-@router.get("/{device_id}/sensors/{sensor_name}/history")
-async def get_sensor_history(
+
+@router.get("/device/{device_id}", response_model=list[SensorRead])
+async def list_sensors_for_device(
     device_id: int,
-    sensor_name: str,
-    start: Optional[datetime] = Query(None, description="Start datetime for filtering"),
-    end: Optional[datetime] = Query(None, description="End datetime for filtering"),
-    limit: int = Query(100, description="Max number of readings to return")
+    current_user: User = Depends(get_current_user),
 ):
-    """
-    Get historical sensor readings for a specific sensor of a device.
-    Optional `start` and `end` query parameters filter the range.
-    """
-    device = await Device.get_or_none(id=device_id).prefetch_related("sensors")
-    if not device:
-        raise HTTPException(status_code=404, detail=f"Device {device_id} not found")
+    return await sensor_service.list_for_device(device_id, current_user)
 
-    sensor = await Sensor.get_or_none(device=device, name=sensor_name)
-    if not sensor:
-        raise HTTPException(status_code=404, detail=f"Sensor {sensor_name} not found for device {device_id}")
 
-    # Build query
-    query = SensorReading.filter(sensor=sensor).order_by("-created_at")
-    if start:
-        query = query.filter(created_at__gte=start)
-    if end:
-        query = query.filter(created_at__lte=end)
+@router.get("/{sensor_id}", response_model=SensorRead)
+async def get_sensor(
+    sensor_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    return await sensor_service.get_for_user(sensor_id, current_user)
 
-    readings = await query.limit(limit)
 
-    result = [
-        {
-            "value": r.value,
-            "raw_payload": r.raw_payload,
-            "created_at": r.created_at.isoformat()
-        }
-        for r in readings
-    ]
+@router.post("/device/{device_id}", response_model=SensorRead)
+async def create_sensor(
+    device_id: int,
+    data: SensorCreate,
+    current_user: User = Depends(get_current_user),
+):
+    return await sensor_service.create_for_device(device_id, data, current_user)
 
-    return JSONResponse(content=result)
+
+@router.put("/{sensor_id}", response_model=SensorRead)
+async def update_sensor(
+    sensor_id: int,
+    data: SensorUpdate,
+    current_user: User = Depends(get_current_user),
+):
+    return await sensor_service.update_for_user(sensor_id, data, current_user)
+
+
+@router.delete("/{sensor_id}", response_model=DeletedResponse)
+async def delete_sensor(
+    sensor_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    return await sensor_service.delete_for_user(sensor_id, current_user)

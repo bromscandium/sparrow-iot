@@ -3,7 +3,10 @@ import { handleAuth } from '@/libs/proxy/auth';
 
 export async function proxy(request: NextRequest) {
   const authResponse = await handleAuth(request);
-  if (authResponse) return authResponse;
+  if (authResponse) {
+    return authResponse;
+  }
+
   return NextResponse.next();
 }
 

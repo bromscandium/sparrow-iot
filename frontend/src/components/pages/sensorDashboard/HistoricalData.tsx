@@ -1,5 +1,5 @@
 import {Box, Typography} from '@mui/material';
-import type {SensorSchema, SensorReading} from '@/interfaces';
+import type {SensorRead, SensorReading} from '@/interfaces';
 import {
   StatGrid,
   TimeRangeToggle,
@@ -13,7 +13,7 @@ import {getTrendColor, type TimeRange, type ChartStats, type HoveredPointData} f
 import {GridItem} from "@/components/ui/GridMapper";
 
 interface HistoricalDataProps {
-  sensor: SensorSchema;
+  sensor: SensorRead;
   timeRange: TimeRange;
   stats: ChartStats;
   chartData: SensorReading[];
@@ -22,6 +22,8 @@ interface HistoricalDataProps {
   onChartMouseMove: (e: React.MouseEvent<SVGSVGElement>) => void;
   onChartMouseLeave: () => void;
 }
+
+const DEFAULT_COLOR = '#3B82F6';
 
 export const HistoricalData = ({
                                  sensor,
@@ -62,11 +64,11 @@ export const HistoricalData = ({
       <ChartErrorBoundary>
         <SensorLineChart
           data={chartData}
-          color={sensor.color}
+          color={DEFAULT_COLOR}
           sensorId={sensor.id}
           unit={sensor.unit}
-          minValue={sensor.minValue}
-          maxValue={sensor.maxValue}
+          minValue={sensor.min_value ?? 0}
+          maxValue={sensor.max_value ?? 100}
           hoveredPoint={hoveredPoint}
           onMouseMove={onChartMouseMove}
           onMouseLeave={onChartMouseLeave}

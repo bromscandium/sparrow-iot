@@ -14,7 +14,7 @@ interface ChartDataPoint {
 interface SensorAreaChartProps {
     history: SensorReading[];
     color: string;
-    sensorId: string;
+    sensorId: number | string;
 }
 
 export const SensorAreaChart = memo(({ history, color, sensorId }: SensorAreaChartProps) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Box,
     List,
@@ -13,6 +13,7 @@ import {
     IconButton,
     Avatar,
     Stack,
+    CircularProgress,
 } from '@mui/material';
 import Image from 'next/image';
 import DevicesIcon from '@mui/icons-material/Devices';
@@ -21,12 +22,12 @@ import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { useRouter, useParams } from 'next/navigation';
-import { useDispatch } from 'react-redux';
-import { logoutAction } from '@/actions/auth';
-import { logout } from '@/libs/redux/slices/user';
-import { mockDevices } from '@/mocks/mockDevices';
+import { useDispatch, useSelector } from 'react-redux';
+import { logoutThunk } from '@/libs/redux/slices/auth';
+import { fetchDevicesThunk } from '@/libs/redux/slices/devices';
 import { DeviceForm } from '@/components/common/forms/DeviceForm';
 import { Routes } from '@/constants';
+import { AppDispatch, RootState } from '@/libs/redux/store';
 
 interface SidebarContentProps {
     onNavigate?: () => void;
@@ -35,18 +36,24 @@ interface SidebarContentProps {
 export const SidebarContent = ({ onNavigate }: SidebarContentProps) => {
     const router = useRouter();
     const params = useParams();
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
     const currentDeviceId = params?.deviceId as string;
 
-    const [hoveredDevice, setHoveredDevice] = useState<string | null>(null);
+    const { devices, loading } = useSelector((state: RootState) => state.devices);
+
+    const [hoveredDevice, setHoveredDevice] = useState<number | null>(null);
     const [isDeviceFormOpen, setDeviceFormOpen] = useState(false);
 
-    const handleDeviceClick = (deviceId: string) => {
+    useEffect(() => {
+        dispatch(fetchDevicesThunk());
+    }, [dispatch]);
+
+    const handleDeviceClick = (deviceId: number) => {
         router.push(`${Routes.Devices.href}/${deviceId}`);
         onNavigate?.();
     };
 
-    const handleDeviceSettings = (e: React.MouseEvent, deviceId: string) => {
+    const handleDeviceSettings = (e: React.MouseEvent, deviceId: number) => {
         e.stopPropagation();
         router.push(`${Routes.Devices.href}/${deviceId}/settings`);
         onNavigate?.();
@@ -58,8 +65,7 @@ export const SidebarContent = ({ onNavigate }: SidebarContentProps) => {
     };
 
     const handleLogout = async () => {
-        await logoutAction();
-        dispatch(logout());
+        await dispatch(logoutThunk());
         router.push(Routes.Login.href);
         onNavigate?.();
     };
@@ -119,68 +125,74 @@ export const SidebarContent = ({ onNavigate }: SidebarContentProps) => {
                     </Typography>
                 </Stack>
 
-                <List sx={{ pt: 0 }}>
-                    {mockDevices.map((device) => (
-                        <ListItemButton
-                            key={device.id}
-                            selected={device.id === currentDeviceId}
-                            onClick={() => handleDeviceClick(device.id)}
-                            onMouseEnter={() => setHoveredDevice(device.id)}
-                            onMouseLeave={() => setHoveredDevice(null)}
-                            sx={{
-                                position: 'relative',
-                                pr: hoveredDevice === device.id ? 6 : 2,
-                                transition: 'padding-right 0.2s ease-in-out',
-                            }}
-                        >
-                            <ListItemText
-                                primary={device.name}
-                                secondary={device.location}
-                            />
-                            <Chip
-                                label={device.isOnline ? 'ON' : 'OFF'}
-                                size="small"
-                                className={
-                                    device.isOnline
-                                        ? 'device-status-on'
-                                        : 'device-status-off'
-                                }
+                {loading && devices.length === 0 ? (
+                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+                        <CircularProgress size={24} />
+                    </Box>
+                ) : (
+                    <List sx={{ pt: 0 }}>
+                        {devices.map((device) => (
+                            <ListItemButton
+                                key={device.id}
+                                selected={device.id === Number(currentDeviceId)}
+                                onClick={() => handleDeviceClick(device.id)}
+                                onMouseEnter={() => setHoveredDevice(device.id)}
+                                onMouseLeave={() => setHoveredDevice(null)}
                                 sx={{
-                                    opacity: hoveredDevice === device.id ? 0 : 1,
-                                    transform:
-                                        hoveredDevice === device.id
-                                            ? 'translateX(-10px)'
-                                            : 'translateX(0)',
-                                    transition: 'all 0.2s ease-in-out',
-                                }}
-                            />
-
-                            <IconButton
-                                size="small"
-                                onClick={(e) => handleDeviceSettings(e, device.id)}
-                                sx={{
-                                    position: 'absolute',
-                                    right: 8,
-                                    opacity: hoveredDevice === device.id ? 1 : 0,
-                                    transform:
-                                        hoveredDevice === device.id
-                                            ? 'translateX(0)'
-                                            : 'translateX(20px)',
-                                    transition: 'all 0.25s ease-in-out',
-                                    pointerEvents:
-                                        hoveredDevice === device.id ? 'auto' : 'none',
-                                    color: 'text.secondary',
-                                    '&:hover': {
-                                        color: 'primary.main',
-                                        bgcolor: 'rgba(16, 185, 129, 0.1)',
-                                    },
+                                    position: 'relative',
+                                    pr: hoveredDevice === device.id ? 6 : 2,
+                                    transition: 'padding-right 0.2s ease-in-out',
                                 }}
                             >
-                                <SettingsIcon sx={{ fontSize: 18 }} />
-                            </IconButton>
-                        </ListItemButton>
-                    ))}
-                </List>
+                                <ListItemText
+                                    primary={device.name}
+                                    secondary={device.location}
+                                />
+                                <Chip
+                                    label={device.is_online ? 'ON' : 'OFF'}
+                                    size="small"
+                                    className={
+                                        device.is_online
+                                            ? 'device-status-on'
+                                            : 'device-status-off'
+                                    }
+                                    sx={{
+                                        opacity: hoveredDevice === device.id ? 0 : 1,
+                                        transform:
+                                            hoveredDevice === device.id
+                                                ? 'translateX(-10px)'
+                                                : 'translateX(0)',
+                                        transition: 'all 0.2s ease-in-out',
+                                    }}
+                                />
+
+                                <IconButton
+                                    size="small"
+                                    onClick={(e) => handleDeviceSettings(e, device.id)}
+                                    sx={{
+                                        position: 'absolute',
+                                        right: 8,
+                                        opacity: hoveredDevice === device.id ? 1 : 0,
+                                        transform:
+                                            hoveredDevice === device.id
+                                                ? 'translateX(0)'
+                                                : 'translateX(20px)',
+                                        transition: 'all 0.25s ease-in-out',
+                                        pointerEvents:
+                                            hoveredDevice === device.id ? 'auto' : 'none',
+                                        color: 'text.secondary',
+                                        '&:hover': {
+                                            color: 'primary.main',
+                                            bgcolor: 'rgba(16, 185, 129, 0.1)',
+                                        },
+                                    }}
+                                >
+                                    <SettingsIcon sx={{ fontSize: 18 }} />
+                                </IconButton>
+                            </ListItemButton>
+                        ))}
+                    </List>
+                )}
 
                 <Button
                     variant="contained"

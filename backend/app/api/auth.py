@@ -1,35 +1,34 @@
-# app/api/auth.py
-from fastapi import APIRouter, Depends, HTTPException, status
-from app.models.models import User
-from app.schemas.auth import UserCreate, UserLogin, UserRead
-from app.utils.jwt_ import create_access_token
+from fastapi import APIRouter, Depends
+from app.models import User
+from app.schemas.auth import UserCreate, UserLogin, TokenResponse, RefreshRequest
+from app.schemas.users import UserRead
+from app.schemas.common import LogoutResponse
 from app.dependencies.auth import get_current_user
+from app.services import auth as auth_service
 
-router = APIRouter(prefix="/api/auth")
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 @router.post("/register", response_model=UserRead)
 async def register(user_data: UserCreate):
-    existing = await User.get_or_none(email=user_data.email)
-    if existing:
-        raise HTTPException(status_code=400, detail="Email already registered")
-
-    user = User(email=user_data.email)
-    user.set_password(user_data.password)
-    await user.save()
-    return UserRead(id=user.id, email=user.email, role=user.role)
+    return await auth_service.register(user_data)
 
 
-@router.post("/login")
-async def login(user_data: UserLogin):
-    user = await User.get_or_none(email=user_data.email)
-    if not user or not user.verify_password(user_data.password):
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+@router.post("/login", response_model=TokenResponse)
+async def login(credentials: UserLogin):
+    return await auth_service.login(credentials)
 
-    token = create_access_token({"user_id": user.id})
-    return {"access_token": token, "token_type": "bearer"}
+
+@router.post("/refresh", response_model=TokenResponse)
+async def refresh(data: RefreshRequest):
+    return await auth_service.refresh(data.refresh_token)
+
+
+@router.post("/logout", response_model=LogoutResponse)
+async def logout():
+    return await auth_service.logout()
 
 
 @router.get("/me", response_model=UserRead)
 async def get_me(current_user: User = Depends(get_current_user)):
-    return UserRead(id=current_user.id, email=current_user.email, role=current_user.role)
+    return await auth_service.get_current_user_data(current_user)

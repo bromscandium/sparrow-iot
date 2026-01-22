@@ -1,9 +1,9 @@
 import { Box, Card, Typography, Chip } from '@mui/material';
-import type { SensorSchema } from '@/interfaces';
+import type { SensorRead } from '@/interfaces';
 import { getDeviceStatusMessage } from '@/helpers';
 
 interface GeneralSectionProps {
-    sensors: SensorSchema[];
+    sensors: SensorRead[];
     isConnected: boolean;
 }
 

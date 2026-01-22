@@ -3,19 +3,19 @@
 import { useEffect } from 'react';
 import { Box, Card, CardContent, Divider, Button } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import type { DeviceSchema } from '@/interfaces';
+import type { DeviceRead } from '@/interfaces';
 import { AppDispatch, RootState } from '@/libs/redux/store';
-import { setSelectedDevice, updateDevice } from '@/libs/redux/slices/device';
+import { setSelectedDevice, updateDeviceThunk } from '@/libs/redux/slices/devices';
 import { GeneralSection } from './GeneralSection';
 import { NotificationsSection } from './NotificationsSection';
 import { SensorsSection } from './SensorsSection';
 import { DeviceUpdateSection } from './DeviceUpdateSection';
 
 type DeviceSettingsProps = {
-    device: DeviceSchema;
+    device: DeviceRead;
 };
 
-export function DeviceSettings({ device}: DeviceSettingsProps) {
+export function DeviceSettings({ device }: DeviceSettingsProps) {
     const dispatch = useDispatch<AppDispatch>();
     const selectedDevice = useSelector((state: RootState) => state.devices.selectedDevice);
 
@@ -26,7 +26,16 @@ export function DeviceSettings({ device}: DeviceSettingsProps) {
     const currentDevice = selectedDevice ?? device;
 
     const handleSave = () => {
-        console.log('Settings saved:', currentDevice);
+        dispatch(updateDeviceThunk({
+            id: device.id,
+            data: {
+                name: currentDevice.name,
+                location: currentDevice.location,
+                alerts_enabled: currentDevice.alerts_enabled,
+                email_notifications: currentDevice.email_notifications,
+                auto_update_firmware: currentDevice.auto_update_firmware,
+            }
+        }));
     };
 
     const handleCancel = () => {
@@ -34,42 +43,35 @@ export function DeviceSettings({ device}: DeviceSettingsProps) {
     };
 
     const handleNameChange = (name: string) => {
-        dispatch(updateDevice({ id: device.id, data: { name } }));
         if (selectedDevice) {
             dispatch(setSelectedDevice({ ...selectedDevice, name }));
         }
     };
 
     const handleLocationChange = (location: string) => {
-        dispatch(updateDevice({ id: device.id, data: { location } }));
         if (selectedDevice) {
             dispatch(setSelectedDevice({ ...selectedDevice, location }));
         }
     };
 
-    const handleNotificationChange = (key: 'alertsEnabled' | 'emailNotifications' | 'inAppNotifications', value: boolean) => {
-        dispatch(updateDevice({ id: device.id, data: { notifications: { [key]: value } } }));
+    const handleNotificationChange = (key: 'alerts_enabled' | 'email_notifications', value: boolean) => {
         if (selectedDevice) {
-            dispatch(setSelectedDevice({
-                ...selectedDevice,
-                notifications: { ...selectedDevice.notifications, [key]: value },
-            }));
+            dispatch(setSelectedDevice({ ...selectedDevice, [key]: value }));
         }
     };
 
-    const handleSensorToggle = (sensorId: string, enabled: boolean) => {
+    const handleSensorToggle = (sensorId: number, enabled: boolean) => {
         if (selectedDevice) {
-            const updatedSensors = selectedDevice.sensorList.map((s) =>
+            const updatedSensors = selectedDevice.sensors.map((s) =>
                 s.id === sensorId ? { ...s, enabled } : s
             );
-            dispatch(setSelectedDevice({ ...selectedDevice, sensorList: updatedSensors }));
+            dispatch(setSelectedDevice({ ...selectedDevice, sensors: updatedSensors }));
         }
     };
 
-    const handleAutoUpdateChange = (autoUpdateFirmware: boolean) => {
-        dispatch(updateDevice({ id: device.id, data: { autoUpdateFirmware } }));
+    const handleAutoUpdateChange = (auto_update_firmware: boolean) => {
         if (selectedDevice) {
-            dispatch(setSelectedDevice({ ...selectedDevice, autoUpdateFirmware }));
+            dispatch(setSelectedDevice({ ...selectedDevice, auto_update_firmware }));
         }
     };
 
@@ -79,7 +81,7 @@ export function DeviceSettings({ device}: DeviceSettingsProps) {
                 <GeneralSection
                     name={currentDevice.name}
                     location={currentDevice.location}
-                    isOnline={currentDevice.isOnline}
+                    isOnline={currentDevice.is_online}
                     onNameChange={handleNameChange}
                     onLocationChange={handleLocationChange}
                 />
@@ -87,23 +89,24 @@ export function DeviceSettings({ device}: DeviceSettingsProps) {
                 <Divider sx={{ my: 2 }} />
 
                 <NotificationsSection
-                    notifications={currentDevice.notifications}
+                    alertsEnabled={currentDevice.alerts_enabled}
+                    emailNotifications={currentDevice.email_notifications}
                     onChange={handleNotificationChange}
                 />
 
                 <Divider sx={{ my: 2 }} />
 
                 <SensorsSection
-                    sensors={currentDevice.sensorList}
-                    isDeviceOnline={currentDevice.isOnline}
+                    sensors={currentDevice.sensors}
+                    isDeviceOnline={currentDevice.is_online}
                     onToggle={handleSensorToggle}
                 />
 
                 <Divider sx={{ my: 2 }} />
 
                 <DeviceUpdateSection
-                    lastSeen={currentDevice.lastSeen}
-                    autoUpdate={currentDevice.autoUpdateFirmware}
+                    lastSeen={currentDevice.last_seen}
+                    autoUpdate={currentDevice.auto_update_firmware}
                     onAutoUpdateChange={handleAutoUpdateChange}
                 />
 

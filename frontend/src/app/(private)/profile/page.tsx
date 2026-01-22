@@ -1,13 +1,22 @@
 'use client';
 
-import { Box, Container, Typography } from '@mui/material';
+import { Box, Container, Typography, CircularProgress } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/libs/redux/store';
 import { ProfileSettings } from '@/components/pages/profile/ProfileSettings';
 import { ErrorScreen } from '@/components/common/screens/ErrorScreen';
+import { CenteredScreen } from '@/components/common';
 
 export default function ProfilePage() {
-    const { currentUser } = useSelector((state: RootState) => state.user);
+    const { currentUser, loading } = useSelector((state: RootState) => state.user);
+
+    if (loading) {
+        return (
+            <CenteredScreen>
+                <CircularProgress />
+            </CenteredScreen>
+        );
+    }
 
     if (!currentUser) {
         return (

@@ -1,14 +1,17 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { Box } from '@mui/material';
+import { useState, useMemo, useEffect } from 'react';
+import { Box, CircularProgress } from '@mui/material';
 import { useRouter, useParams } from 'next/navigation';
-import { mockDevices } from '@/mocks/mockDevices';
-import { mockSensors } from '@/mocks/mockSensors';
+import { useDispatch, useSelector } from 'react-redux';
 import { SensorHeader } from '@/components/pages/sensorDashboard/SensorHeader';
 import { SensorChart } from '@/components/pages/sensorDashboard/SensorChart';
 import { SensorSidebar } from '@/components/pages/sensorDashboard/SensorSidebar';
 import { ErrorScreen } from '@/components/common/screens/ErrorScreen';
+import { fetchDeviceByIdThunk } from '@/libs/redux/slices/devices';
+import { fetchSensorReadingsThunk, clearReadings } from '@/libs/redux/slices/sensors';
+import { AppDispatch, RootState } from '@/libs/redux/store';
+import { useWebSocket } from '@/hooks';
 import {
     filterChartData,
     calculateChartStats,
@@ -20,14 +23,64 @@ import {
 export default function SensorPage() {
     const router = useRouter();
     const params = useParams();
-    const deviceId = params.deviceId as string;
-    const sensorId = params.sensorId as string;
+    const deviceId = Number(params.deviceId);
+    const sensorId = Number(params.sensorId);
+    const dispatch = useDispatch<AppDispatch>();
+
+    const { selectedDevice: device, loading: deviceLoading, error: deviceError } = useSelector(
+        (state: RootState) => state.devices
+    );
+    const { readings, loading: readingsLoading, error: readingsError } = useSelector(
+        (state: RootState) => state.sensors
+    );
+
+    useWebSocket();
 
     const [timeRange, setTimeRange] = useState<TimeRange>('day');
     const [hoveredPoint, setHoveredPoint] = useState<HoveredPointData | null>(null);
 
-    const device = mockDevices.find((d) => d.id === deviceId);
-    const sensor = mockSensors.find((s) => s.id === sensorId);
+    useEffect(() => {
+        if (deviceId) {
+            dispatch(fetchDeviceByIdThunk(deviceId));
+        }
+    }, [dispatch, deviceId]);
+
+    useEffect(() => {
+        if (sensorId) {
+            dispatch(fetchSensorReadingsThunk({ sensorId, limit: 1000 }));
+        }
+        return () => {
+            dispatch(clearReadings());
+        };
+    }, [dispatch, sensorId]);
+
+    const sensor = useMemo(() => {
+        return device?.sensors.find((s) => s.id === sensorId) ?? null;
+    }, [device, sensorId]);
+
+    const loading = deviceLoading || readingsLoading;
+    const error = deviceError || readingsError;
+
+    if (loading && !device) {
+        return (
+            <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (error) {
+        return (
+            <ErrorScreen
+                title="Error loading sensor"
+                description={error}
+                onRetry={() => {
+                    dispatch(fetchDeviceByIdThunk(deviceId));
+                    dispatch(fetchSensorReadingsThunk({ sensorId, limit: 1000 }));
+                }}
+            />
+        );
+    }
 
     if (!device || !sensor) {
         return (
@@ -39,8 +92,8 @@ export default function SensorPage() {
         );
     }
 
-    const lastReading = sensor.history[sensor.history.length - 1];
-    const chartData = useMemo(() => filterChartData(sensor.history, timeRange), [sensor.history, timeRange]);
+    const lastReading = readings.length > 0 ? readings[readings.length - 1] : null;
+    const chartData = useMemo(() => filterChartData(readings, timeRange), [readings, timeRange]);
     const stats = useMemo(() => calculateChartStats(chartData), [chartData]);
 
     const handleTimeRangeChange = (_: React.MouseEvent<HTMLElement>, newRange: TimeRange | null) => {
@@ -48,7 +101,15 @@ export default function SensorPage() {
     };
 
     const handleChartMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-        setHoveredPoint(calculateHoveredPoint(e, chartData, sensor.minValue, sensor.maxValue, timeRange));
+        setHoveredPoint(
+            calculateHoveredPoint(
+                e,
+                chartData,
+                sensor.min_value ?? 0,
+                sensor.max_value ?? 100,
+                timeRange
+            )
+        );
     };
 
     return (
@@ -64,7 +125,7 @@ export default function SensorPage() {
             <Box sx={{ flexShrink: 0, width: '100%', px: { xs: 2, sm: 3 } }}>
                 <SensorHeader
                     sensor={sensor}
-                    isDeviceOnline={device.isOnline}
+                    isDeviceOnline={device.is_online}
                     lastReading={lastReading}
                     onBack={() => router.back()}
                 />
@@ -95,7 +156,7 @@ export default function SensorPage() {
                     </Box>
 
                     <Box sx={{ flex: { xs: 1, md: 1 }, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                        <SensorSidebar sensor={sensor} isDeviceOnline={device.isOnline} />
+                        <SensorSidebar sensor={sensor} readings={readings} isDeviceOnline={device.is_online} />
                     </Box>
                 </Box>
             </Box>

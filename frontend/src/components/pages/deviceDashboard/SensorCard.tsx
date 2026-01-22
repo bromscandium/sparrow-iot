@@ -1,12 +1,11 @@
 'use client';
 
 import { memo } from 'react';
-import { Card, CardContent, Typography, Box } from '@mui/material';
-import type { SensorSchema } from '@/interfaces';
-import { ChartErrorBoundary, SensorAreaChart } from '@/components/common';
+import { Card, CardContent, Typography, Box, Chip } from '@mui/material';
+import type { SensorRead } from '@/interfaces';
 
 interface SensorCardProps {
-    sensor: SensorSchema;
+    sensor: SensorRead;
     deviceOnline?: boolean;
     onClick?: () => void;
 }
@@ -26,25 +25,27 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
           boxShadow: 4,
         },
         height: '100%',
-        minHeight: 240,
+        minHeight: 200,
         borderRadius: 3,
         overflow: 'hidden',
       }}
       onClick={onClick}
     >
       <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
-        <Box mb={3} display="flex" justifyContent="space-between" alignItems="center">
+        <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
           <Typography variant="h6" fontWeight={600} color="text.primary">
             {sensor.name}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {statusLabel}
-          </Typography>
+          <Chip
+            label={statusLabel}
+            size="small"
+            color={deviceOnline && sensor.enabled ? 'success' : 'default'}
+          />
         </Box>
 
         <Box mb={2}>
           <Typography variant="h3" fontWeight="bold" color="text.primary" sx={{ lineHeight: 1 }}>
-            {showValue ? sensor.currentValue : '—'}
+            {showValue ? (sensor.current_value ?? '—') : '—'}
             <Typography
               component="span"
               variant="h6"
@@ -57,23 +58,15 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
           </Typography>
         </Box>
 
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          mb={1}
-          sx={{ fontSize: 11, fontWeight: 500 }}
-        >
-          Last 24 hours
-        </Typography>
-
-        <Box sx={{ height: 80, width: 'calc(100% + 24px)', mt: 'auto', ml: -1.5 }}>
-          <ChartErrorBoundary>
-            <SensorAreaChart
-              history={sensor.history}
-              color={sensor.color}
-              sensorId={sensor.id}
-            />
-          </ChartErrorBoundary>
+        <Box mt="auto">
+          <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
+            {sensor.type} sensor
+          </Typography>
+          {sensor.last_updated && (
+            <Typography variant="caption" color="text.secondary" display="block">
+              Updated: {new Date(sensor.last_updated).toLocaleString()}
+            </Typography>
+          )}
         </Box>
       </CardContent>
     </Card>

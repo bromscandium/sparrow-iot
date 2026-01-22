@@ -1,6 +1,6 @@
-from typing import Dict, Any, Set
+from typing import Any
 from fastapi import WebSocket
 
-LATEST: Dict[str, Dict[str, Dict[str, Any]]] = {}
-WS_CLIENTS: Set[WebSocket] = set()
+LATEST: dict[str, dict[str, dict[str, Any]]] = {}
+WS_CLIENTS: set[WebSocket] = set()
 mqtt_task = None

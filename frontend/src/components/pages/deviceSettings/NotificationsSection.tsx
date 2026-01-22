@@ -1,14 +1,9 @@
 import { Box, Stack, Typography, Switch } from '@mui/material';
 
-type NotificationSettings = {
+type NotificationsSectionProps = {
     alertsEnabled: boolean;
     emailNotifications: boolean;
-    inAppNotifications: boolean;
-};
-
-type NotificationsSectionProps = {
-    notifications: NotificationSettings;
-    onChange: (key: keyof NotificationSettings, value: boolean) => void;
+    onChange: (key: 'alerts_enabled' | 'email_notifications', value: boolean) => void;
 };
 
 type RowWithSwitchProps = {
@@ -43,7 +38,7 @@ function RowWithSwitch({ title, description, checked, onChange }: RowWithSwitchP
     );
 }
 
-export function NotificationsSection({ notifications, onChange }: NotificationsSectionProps) {
+export function NotificationsSection({ alertsEnabled, emailNotifications, onChange }: NotificationsSectionProps) {
     return (
         <>
             <Typography variant="subtitle1" fontWeight={600} mb={2}>
@@ -54,20 +49,14 @@ export function NotificationsSection({ notifications, onChange }: NotificationsS
                 <RowWithSwitch
                     title="Alerts enabled"
                     description="Receive alerts when any sensor goes into a critical state."
-                    checked={notifications.alertsEnabled}
-                    onChange={(value) => onChange('alertsEnabled', value)}
+                    checked={alertsEnabled}
+                    onChange={(value) => onChange('alerts_enabled', value)}
                 />
                 <RowWithSwitch
                     title="Email notifications"
                     description="Send alerts to your email address."
-                    checked={notifications.emailNotifications}
-                    onChange={(value) => onChange('emailNotifications', value)}
-                />
-                <RowWithSwitch
-                    title="In-app notifications"
-                    description="Show alerts in the dashboard."
-                    checked={notifications.inAppNotifications}
-                    onChange={(value) => onChange('inAppNotifications', value)}
+                    checked={emailNotifications}
+                    onChange={(value) => onChange('email_notifications', value)}
                 />
             </Stack>
         </>

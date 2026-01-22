@@ -1,22 +1,30 @@
-import {UserSchema} from "@/interfaces/user";
-
-export interface AuthData {
+export interface LoginRequest {
   email: string;
   password: string;
 }
-export interface AuthResult {
-  success: boolean;
-  error?: string;
-  user?: UserSchema;
+
+export interface TokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
 }
 
-export interface TokenPayload {
-  userId: string;
+export interface RefreshRequest {
+  refresh_token: string;
+}
+
+export interface UserLogin {
+  email: string;
+  password: string;
+}
+
+export interface UserRegister extends UserLogin {
+  name: string;
+}
+
+export interface JWTPayload {
+  sub: string;
   exp: number;
-  iat: number;
+  type: string;
 }
 
-export interface Tokens {
-  accessToken: string;
-  refreshToken: string;
-}

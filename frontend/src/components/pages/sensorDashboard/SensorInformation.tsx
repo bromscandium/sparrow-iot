@@ -1,18 +1,17 @@
 import { Box, Card, CardContent, Typography, Chip } from '@mui/material';
-import type { SensorSchema } from '@/interfaces';
+import type { SensorRead } from '@/interfaces';
 import { LabelValue } from '@/components/ui';
 
 interface SensorInformationProps {
-    sensor: SensorSchema;
+    sensor: SensorRead;
     isDeviceOnline: boolean;
 }
 
 export const SensorInformation = ({ sensor, isDeviceOnline }: SensorInformationProps) => {
-    const lastUpdate = sensor.history[sensor.history.length - 1];
     const status = isDeviceOnline ? sensor.status : 'offline';
 
     return (
-        <Card sx={{ height: '27%' }}>
+        <Card sx={{ height: '50%' }}>
             <CardContent sx={{ p: 2 }}>
                 <Typography variant="h6" mb={1.5}>Sensor Information</Typography>
                 <Box className="info-list">
@@ -32,7 +31,7 @@ export const SensorInformation = ({ sensor, isDeviceOnline }: SensorInformationP
                     <LabelValue
                         variant="info"
                         label="Last Update"
-                        value={lastUpdate ? new Date(lastUpdate.timestamp).toLocaleString() : 'N/A'}
+                        value={sensor.last_updated ? new Date(sensor.last_updated).toLocaleString() : 'N/A'}
                     />
                 </Box>
             </CardContent>

@@ -1,22 +1,19 @@
 import { Box } from '@mui/material';
-import type { SensorSchema } from '@/interfaces';
-import { RecentActivity } from './RecentActivity';
+import type { SensorRead, SensorReading } from '@/interfaces';
 import { RecentReadings } from './RecentReadings';
 import { SensorInformation } from './SensorInformation';
 
 interface SensorSidebarProps {
-    sensor: SensorSchema;
+    sensor: SensorRead;
+    readings: SensorReading[];
     isDeviceOnline: boolean;
 }
 
-export const SensorSidebar = ({ sensor, isDeviceOnline }: SensorSidebarProps) => (
+export const SensorSidebar = ({ sensor, readings, isDeviceOnline }: SensorSidebarProps) => (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%' }}>
-        <RecentActivity activities={sensor.recentActivity} isDeviceOnline={isDeviceOnline} />
         <RecentReadings
-            readings={sensor.history}
+            readings={readings}
             unit={sensor.unit}
-            icon={sensor.icon}
-            color={sensor.color}
             isDeviceOnline={isDeviceOnline}
         />
         <SensorInformation sensor={sensor} isDeviceOnline={isDeviceOnline} />

@@ -8,10 +8,11 @@ import {
     DialogActions,
     TextField,
     Stack,
-    FormControlLabel,
-    Switch,
+    CircularProgress,
 } from '@mui/material';
-import { mockDevices } from '@/mocks/mockDevices';
+import { useDispatch } from 'react-redux';
+import { createDeviceThunk } from '@/libs/redux/slices/devices';
+import { AppDispatch } from '@/libs/redux/store';
 
 type DeviceFormProps = {
     open: boolean;
@@ -19,36 +20,46 @@ type DeviceFormProps = {
 };
 
 export const DeviceForm = ({ open, onClose }: DeviceFormProps) => {
+    const dispatch = useDispatch<AppDispatch>();
     const [name, setName] = useState('');
     const [location, setLocation] = useState('');
-    const [isOnline, setIsOnline] = useState(true);
-    const [orderNumber, setOrderNumber] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setError(null);
+        setLoading(true);
 
-        const newDeviceId = (mockDevices.length + 1).toString();
+        try {
+            await dispatch(createDeviceThunk({
+                name: name || 'New Device',
+                location: location || '',
+            })).unwrap();
 
-        mockDevices.push({
-            id: newDeviceId,
-            name: name || `Device ${newDeviceId}`,
-            location: location || 'Home',
-            isOnline,
-            lastSeen: new Date().toISOString(),
-            sensorList: [],
-        } as any);
+            onClose();
+            setName('');
+            setLocation('');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to create device');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-        onClose();
-        setName('');
-        setLocation('');
-        setIsOnline(true);
-        setOrderNumber('');
+    const handleClose = () => {
+        if (!loading) {
+            onClose();
+            setName('');
+            setLocation('');
+            setError(null);
+        }
     };
 
     return (
         <Dialog
             open={open}
-            onClose={onClose}
+            onClose={handleClose}
             maxWidth="sm"
             fullWidth
             sx={{
@@ -108,6 +119,8 @@ export const DeviceForm = ({ open, onClose }: DeviceFormProps) => {
                                 size="small"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
+                                disabled={loading}
+                                required
                             />
                             <TextField
                                 label="Location"
@@ -116,31 +129,27 @@ export const DeviceForm = ({ open, onClose }: DeviceFormProps) => {
                                 value={location}
                                 onChange={(e) => setLocation(e.target.value)}
                                 placeholder="Living room, Bedroom, etc."
+                                disabled={loading}
                             />
-                            <TextField
-                                label="Order / Purchase number"
-                                fullWidth
-                                size="small"
-                                value={orderNumber}
-                                onChange={(e) => setOrderNumber(e.target.value)}
-                                placeholder="#123456 or invoice id"
-                            />
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={isOnline}
-                                        onChange={(e) => setIsOnline(e.target.checked)}
-                                    />
-                                }
-                                label="Device online"
-                            />
+                            {error && (
+                                <Box sx={{ color: 'error.main', fontSize: 14 }}>
+                                    {error}
+                                </Box>
+                            )}
                         </Stack>
                     </Box>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={onClose}>Cancel</Button>
-                    <Button type="submit" variant="contained">
-                        Add device
+                    <Button onClick={handleClose} disabled={loading}>
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        disabled={loading}
+                        startIcon={loading ? <CircularProgress size={16} /> : null}
+                    >
+                        {loading ? 'Adding...' : 'Add device'}
                     </Button>
                 </DialogActions>
             </form>

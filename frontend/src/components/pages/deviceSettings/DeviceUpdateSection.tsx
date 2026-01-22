@@ -1,7 +1,7 @@
 import { Box, Stack, Typography, Switch, Chip } from '@mui/material';
 
 type DeviceUpdateSectionProps = {
-    lastSeen: string;
+    lastSeen: string | null;
     autoUpdate: boolean;
     onAutoUpdateChange: (value: boolean) => void;
 };
@@ -26,7 +26,7 @@ export function DeviceUpdateSection({ lastSeen, autoUpdate, onAutoUpdateChange }
                             Firmware
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
-                            Last seen {new Date(lastSeen).toLocaleString()}
+                            {lastSeen ? `Last seen ${new Date(lastSeen).toLocaleString()}` : 'Never connected'}
                         </Typography>
                     </Box>
                     <Chip

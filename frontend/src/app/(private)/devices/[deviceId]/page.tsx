@@ -1,17 +1,48 @@
 'use client';
 
-import { Box, Container, Grid, Typography } from '@mui/material';
+import { useEffect } from 'react';
+import { Box, Container, Grid, Typography, CircularProgress, Alert } from '@mui/material';
 import { useRouter, useParams } from 'next/navigation';
-import { mockDevices } from '@/mocks/mockDevices';
+import { useDispatch, useSelector } from 'react-redux';
 import { SensorCard, GeneralSection, ErrorScreen, ErrorBoundary } from '@/components';
 import { Routes } from '@/constants';
+import { fetchDeviceByIdThunk } from '@/libs/redux/slices/devices';
+import { AppDispatch, RootState } from '@/libs/redux/store';
+import { useWebSocket } from '@/hooks';
 
 export default function DeviceDashboardPage() {
   const router = useRouter();
   const params = useParams();
-  const deviceId = params.deviceId as string;
+  const deviceId = Number(params.deviceId);
+  const dispatch = useDispatch<AppDispatch>();
 
-  const device = mockDevices.find((d) => d.id === deviceId);
+  const { selectedDevice: device, loading, error } = useSelector((state: RootState) => state.devices);
+
+  useWebSocket();
+
+  useEffect(() => {
+    if (deviceId) {
+      dispatch(fetchDeviceByIdThunk(deviceId));
+    }
+  }, [dispatch, deviceId]);
+
+  if (loading && !device) {
+    return (
+      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <ErrorScreen
+        title="Error loading device"
+        description={error}
+        onRetry={() => dispatch(fetchDeviceByIdThunk(deviceId))}
+      />
+    );
+  }
 
   if (!device) {
     return (
@@ -23,31 +54,36 @@ export default function DeviceDashboardPage() {
     );
   }
 
-  const handleSensorClick = (sensorId: string) => {
+  const handleSensorClick = (sensorId: number) => {
     router.push(`${Routes.Devices.href}/${device.id}/sensor/${sensorId}`);
   };
 
   return (
     <ErrorBoundary>
-      <Box sx={{minHeight: '100vh', bgcolor: 'background.default', p: 4}}>
+      <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', p: 4 }}>
         <Container maxWidth="xl">
-          <GeneralSection sensors={device.sensorList} isConnected={device.isOnline}/>
+          <GeneralSection sensors={device.sensors} isConnected={device.is_online} />
 
           <Box mb={3}>
             <Typography variant="h5" fontWeight="bold" mb={3}>
               Sensors
             </Typography>
-            <Grid container spacing={3}>
-              {device.sensorList.map((sensor) => (
-                <Grid key={sensor.id} size={{xs: 12, md: 6}}>
-                  <SensorCard
-                    sensor={sensor}
-                    deviceOnline={device.isOnline}
-                    onClick={() => handleSensorClick(sensor.id)}
-                  />
-                </Grid>
-              ))}
-            </Grid>
+
+            {device.sensors.length === 0 ? (
+              <Alert severity="info">No sensors found for this device.</Alert>
+            ) : (
+              <Grid container spacing={3}>
+                {device.sensors.map((sensor) => (
+                  <Grid key={sensor.id} size={{ xs: 12, md: 6 }}>
+                    <SensorCard
+                      sensor={sensor}
+                      deviceOnline={device.is_online}
+                      onClick={() => handleSensorClick(sensor.id)}
+                    />
+                  </Grid>
+                ))}
+              </Grid>
+            )}
           </Box>
         </Container>
       </Box>

@@ -1,33 +1,36 @@
-# app/mqtt/handler.py
 import json
 from datetime import datetime, UTC
 from tortoise.transactions import in_transaction
-from app.models.models import Device, Sensor, SensorReading, User
-from app.ws.manager import broadcast
-from app.logger import logger
+from app.models import Device, Sensor, SensorReading, User
+from app.websockets.manager import broadcast
+from app.services import notifications as notification_service
 
 
 def parse_topic(topic: str) -> str | None:
-    """
-    Extract device_id from MQTT topic, e.g. 'devices/12/sensor'
-    """
     parts = topic.split("/")
-    if len(parts) < 2:
-        logger.warning("Malformed topic: %s", topic)
-        return None
-    return parts[1]
+    return parts[1] if len(parts) >= 2 else None
 
 
 async def get_system_user() -> User:
     user = await User.get_or_none(email="system@local")
     if not user:
-        logger.info("Creating system user")
-        user = await User.create(
-            email="system@local",
-            password_hash="!",
-            role="admin"
-        )
+        user = await User.create(email="system@local", password_hash="!", role="admin")
     return user
+
+
+async def check_thresholds(sensor: Sensor, value: float, device: Device):
+    if sensor.max_value is not None and value > sensor.max_value:
+        alert_msg = f"Sensor '{sensor.name}' exceeded max: {value} > {sensor.max_value}"
+    elif sensor.min_value is not None and value < sensor.min_value:
+        alert_msg = f"Sensor '{sensor.name}' below min: {value} < {sensor.min_value}"
+    else:
+        return
+
+    try:
+        owner = await device.owner
+        await notification_service.create(user=owner, message=alert_msg, send_email_notification=True)
+    except Exception:
+        pass
 
 
 async def handle_mqtt_message(topic: str, payload: bytes):
@@ -35,14 +38,12 @@ async def handle_mqtt_message(topic: str, payload: bytes):
     device_id = parse_topic(topic)
 
     if not device_id:
-        logger.warning("Device ID not found in topic: %s", topic)
         return
 
     try:
         data = json.loads(text)
         sensors_data = data["device"]["sensors"]
-    except Exception as e:
-        logger.error("Invalid MQTT payload from device %s: %s (%s)", device_id, text, e)
+    except Exception:
         return
 
     async with in_transaction():
@@ -54,7 +55,10 @@ async def handle_mqtt_message(topic: str, payload: bytes):
                 name=f"Device {device_id}",
                 owner=system_user
             )
-            logger.info("Created new device: %s", device)
+
+        device.last_seen = datetime.now(UTC)
+        device.is_online = True
+        await device.save(update_fields=["last_seen", "is_online"])
 
         existing_sensors_list = await Sensor.filter(device=device)
         existing_sensors = {s.name: s for s in existing_sensors_list}
@@ -64,34 +68,33 @@ async def handle_mqtt_message(topic: str, payload: bytes):
             value = sensor_payload.get("value")
 
             if name is None or value is None:
-                logger.warning("Skipping invalid sensor data: %s", sensor_payload)
                 continue
 
             sensor = existing_sensors.get(name)
             if not sensor:
                 sensor = await Sensor.create(name=name, device=device)
                 existing_sensors[name] = sensor
-                logger.info("Created new sensor '%s' for device %s", name, device_id)
 
-            sensor.last_value = float(value)
+            sensor.current_value = float(value)
             sensor.last_updated = datetime.now(UTC)
-            await sensor.save(update_fields=["last_value", "last_updated"])
-            logger.info("Updated sensor '%s' of device %s to %s", name, device_id, value)
+            await sensor.save(update_fields=["current_value", "last_updated"])
 
             await SensorReading.create(
                 sensor=sensor,
                 value=float(value),
                 raw_payload=text
             )
-            logger.debug("Stored sensor reading for '%s' (%s)", name, device_id)
+
+            await check_thresholds(sensor, float(value), device)
 
             try:
-                await broadcast({
+                msg = {
                     "type": "sensor_update",
                     "device": device.id,
                     "sensor": name,
-                    "value": value
-                })
-                logger.debug("Broadcasted sensor update for '%s' (%s)", name, device_id)
+                    "value": float(value)
+                }
+                print(f"[WS] Broadcasting: {msg}")
+                await broadcast(msg)
             except Exception as e:
-                logger.error("Failed to broadcast sensor update for '%s' (%s): %s", name, device_id, e)
+                print(f"[WS] Broadcast error: {e}")

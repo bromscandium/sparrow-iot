@@ -1,64 +1,37 @@
 from fastapi import APIRouter, Depends
+from app.models import User
+from app.schemas.notifications import NotificationCreate, NotificationRead
+from app.schemas.common import StatusResponse, DeletedResponse
 from app.dependencies.auth import get_current_user
-from app.models.models import User, Notification
-from app.schemas.notification import (
-    NotificationCreate,
-    NotificationRead,
-)
-from app.utils.emails import send_email
+from app.services import notifications as notification_service
 
-router = APIRouter(prefix="/api/notifications", tags=["Notifications"])
-
-
-
-@router.post("/")
-async def create_notification(
-    data: dict,
-    current_user: User = Depends(get_current_user),
-):
-    notification = await Notification.create(
-        user=current_user,
-        message=data["message"],
-    )
-
-    await send_email(
-        to_email=current_user.email,
-        subject="New Notification",
-        body=data["message"],
-    )
-
-    return {"status": "sent", "id": notification.id}
+router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 
 @router.get("/", response_model=list[NotificationRead])
-async def my_notifications(
+async def list_notifications(current_user: User = Depends(get_current_user)):
+    return await notification_service.list_all(current_user)
+
+
+@router.post("/", response_model=NotificationRead)
+async def create_notification(
+    data: NotificationCreate,
     current_user: User = Depends(get_current_user),
 ):
-    notifications = await Notification.filter(
-        user=current_user
-    ).order_by("-created_at")
-
-    return [
-        NotificationRead(
-            id=n.id,
-            message=n.message,
-            is_read=n.is_read,
-            created_at=n.created_at,
-        )
-        for n in notifications
-    ]
+    return await notification_service.create_for_user(current_user, data)
 
 
-@router.post("/{notification_id}/read")
+@router.post("/{notification_id}/read", response_model=StatusResponse)
 async def mark_as_read(
     notification_id: int,
     current_user: User = Depends(get_current_user),
 ):
-    notification = await Notification.get(
-        id=notification_id,
-        user=current_user,
-    )
-    notification.is_read = True
-    await notification.save()
+    return await notification_service.mark_as_read_for_user(notification_id, current_user)
 
-    return {"status": "ok"}
+
+@router.delete("/{notification_id}", response_model=DeletedResponse)
+async def delete_notification(
+    notification_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    return await notification_service.delete_for_user(notification_id, current_user)

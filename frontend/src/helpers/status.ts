@@ -1,4 +1,4 @@
-import type { SensorSchema } from '@/interfaces';
+import type { SensorRead } from '@/interfaces';
 import { statusColors } from '@/constants';
 
 export interface StatusMessage {
@@ -11,7 +11,7 @@ export interface StatusMessage {
 
 export const getDeviceStatusMessage = (
     isConnected: boolean,
-    sensors: SensorSchema[]
+    sensors: SensorRead[]
 ): StatusMessage => {
     if (!isConnected) {
         return {

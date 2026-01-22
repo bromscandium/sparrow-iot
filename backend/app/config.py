@@ -1,14 +1,32 @@
-import os
-from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
-BROKER = os.getenv("HIVEMQ_BROKER")
-PORT = int(os.getenv("HIVEMQ_PORT", 8883))
-USER = os.getenv("HIVEMQ_USER")
-PASSWORD = os.getenv("HIVEMQ_PASSWORD")
-TOPIC_PREFIX = os.getenv("MQTT_TOPIC_PREFIX")
-POSTGRES_USER = os.getenv("POSTGRES_USER")
-POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD")
-POSTGRES_DB = os.getenv("POSTGRES_DB")
-POSTGRES_HOST = os.getenv("POSTGRES_HOST")
-POSTGRES_PORT = int(os.getenv("POSTGRES_PORT"))
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    BACKEND_HOST: str
+    BACKEND_PORT: int
+    FRONTEND_URL: str
+
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: str
+    POSTGRES_DB: str
+    POSTGRES_HOST: str
+    POSTGRES_PORT: int = 5432
+
+    SECRET_KEY: str
+
+    HIVEMQ_BROKER: str
+    HIVEMQ_PORT: int = 8883
+    HIVEMQ_USER: str
+    HIVEMQ_PASSWORD: str
+    MQTT_TOPIC_PREFIX: str
+
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+
+
+settings = Settings()

@@ -1,10 +1,10 @@
 import { Box, Stack, Typography, Switch, Chip } from '@mui/material';
-import type { SensorSchema } from '@/interfaces';
+import type { SensorRead } from '@/interfaces';
 
 type SensorsSectionProps = {
-    sensors: SensorSchema[];
+    sensors: SensorRead[];
     isDeviceOnline: boolean;
-    onToggle: (sensorId: string, enabled: boolean) => void;
+    onToggle: (sensorId: number, enabled: boolean) => void;
 };
 
 export function SensorsSection({ sensors, isDeviceOnline, onToggle }: SensorsSectionProps) {
