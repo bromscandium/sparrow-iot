@@ -8,13 +8,12 @@ from app.services import devices as device_service
 def _to_sensor_read(sensor: Sensor) -> SensorRead:
     return SensorRead(
         id=sensor.id,
-        name=sensor.name,
         type=sensor.type,
         unit=sensor.unit,
         current_value=sensor.current_value,
-        status=sensor.status,
         min_value=sensor.min_value,
         max_value=sensor.max_value,
+        status=sensor.status,
         enabled=sensor.enabled,
         last_updated=sensor.last_updated,
     )
@@ -28,13 +27,12 @@ async def get_by_device(device: Device) -> list[Sensor]:
     return await Sensor.filter(device=device)
 
 
-async def get_by_name_and_device(name: str, device: Device) -> Sensor | None:
-    return await Sensor.get_or_none(name=name, device=device)
+async def get_by_type_and_device(sensor_type: str, device: Device) -> Sensor | None:
+    return await Sensor.get_or_none(type=sensor_type, device=device)
 
 
 async def create(data: SensorCreate, device: Device) -> Sensor:
     sensor = await Sensor.create(
-        name=data.name,
         device=device,
         type=data.type,
         unit=data.unit,

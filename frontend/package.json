@@ -1,5 +1,19 @@
 {
-  "name": "sparrow-iot",
+  "name": "sparrow-iot-frontend",
+  "contributors": [
+    {
+      "name": "bromscandium"
+    },
+    {
+      "name": "NikStor03"
+    },
+    {
+      "name": "3ryoner"
+    },
+    {
+      "name": "Vlllddsss"
+    }
+  ],
   "version": "1.0.0",
   "private": true,
   "scripts": {

@@ -1,7 +1,5 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<{ data: T }> {
-  const res = await fetch(`${API_URL}${endpoint}`, {
+  const res = await fetch(`/api${endpoint}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,

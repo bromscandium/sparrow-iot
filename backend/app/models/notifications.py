@@ -7,8 +7,8 @@ class Notification(models.Model):
         "models.User", related_name="notifications", on_delete=fields.CASCADE
     )
     message = fields.TextField()
-    created_at = fields.DatetimeField(auto_now_add=True)
     is_read = fields.BooleanField(default=False)
+    created_at = fields.DatetimeField(auto_now_add=True)
 
     class Meta:
         table = "notifications"

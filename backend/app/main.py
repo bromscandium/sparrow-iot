@@ -18,6 +18,7 @@ from app.config import settings
 from app.mqtt.client import mqtt_runtime_loop
 from app.state import mqtt_task
 from app.websockets.router import router as ws_router
+from app.tasks import start_offline_checker, stop_offline_checker
 import psycopg
 
 
@@ -37,8 +38,10 @@ async def wait_postgres(max_retries=10):
 async def lifespan(app: FastAPI):
     global mqtt_task
     mqtt_task = asyncio.create_task(mqtt_runtime_loop())
+    await start_offline_checker()
     yield
     mqtt_task.cancel()
+    await stop_offline_checker()
 
 
 app = FastAPI(title="Sparrow IoT Backend", lifespan=lifespan)

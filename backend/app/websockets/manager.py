@@ -1,14 +1,17 @@
 from app.state import WS_CLIENTS
+from app.utils import get_logger
+
+logger = get_logger("websockets.manager")
 
 
 async def broadcast(message: dict):
-    print(f"[WS] Broadcasting to {len(WS_CLIENTS)} clients: {message}")
+    logger.debug(f"Broadcasting to {len(WS_CLIENTS)} clients: {message}")
     dead = []
     for ws in list(WS_CLIENTS):
         try:
             await ws.send_json(message)
         except Exception as e:
-            print(f"[WS] Send failed: {e}")
+            logger.debug(f"Send failed, removing client: {e}")
             dead.append(ws)
 
     for ws in dead:

@@ -45,7 +45,7 @@ async def delete(user_id: int) -> bool:
 
 
 async def verify_password(user: User, password: str) -> bool:
-    return user.verify_password(password)
+    return user.check_password(password)
 
 
 def _to_user_read(user: User) -> UserRead:

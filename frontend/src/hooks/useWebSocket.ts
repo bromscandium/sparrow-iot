@@ -1,11 +1,13 @@
 import { useEffect, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { wsService, WebSocketMessage, SensorUpdateMessage } from '@/libs/websockets';
+import { wsService, WebSocketMessage, SensorUpdateMessage, AlertMessage } from '@/libs/websockets';
 import { updateSensorValue } from '@/libs/redux/slices/sensors';
 import { updateDeviceSensorValue } from '@/libs/redux/slices/devices';
+import { useToast } from '@/providers';
 
 export const useWebSocket = () => {
   const dispatch = useDispatch();
+  const { showAlert } = useToast();
 
   const handleMessage = useCallback(
     (message: WebSocketMessage) => {
@@ -18,6 +20,12 @@ export const useWebSocket = () => {
           dispatch(updateDeviceSensorValue({ deviceId: device, sensorName: sensor, value }));
           break;
         }
+        case 'alert': {
+          const alert = message as AlertMessage;
+          console.log('[WS] Alert received:', alert);
+          showAlert(alert.message);
+          break;
+        }
         case 'snapshot':
           console.log('[WS] Snapshot received');
           break;
@@ -25,7 +33,7 @@ export const useWebSocket = () => {
           break;
       }
     },
-    [dispatch]
+    [dispatch, showAlert]
   );
 
   useEffect(() => {

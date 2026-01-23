@@ -4,13 +4,14 @@ import { CookieNames, Periods, ApiEndpoints } from '@/constants';
 import { deleteCookie, setCookie, getCookie } from '@/helpers/cookies';
 import { LoginRequest, TokenResponse, UserRegister } from '@/interfaces/auth';
 
-const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API_URL}${endpoint}`, {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
   });
+
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: 'Request failed' }));

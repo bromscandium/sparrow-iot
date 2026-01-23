@@ -16,7 +16,19 @@ export interface PongMessage {
   type: 'pong';
 }
 
-export type WebSocketMessage = SensorUpdateMessage | SnapshotMessage | PongMessage;
+export interface AlertMessage {
+  type: 'alert';
+  alert_type: 'max_exceeded' | 'min_exceeded';
+  device_id: number;
+  device_name: string;
+  sensor_name: string;
+  value: number;
+  threshold: number;
+  message: string;
+  notification_id: number;
+}
+
+export type WebSocketMessage = SensorUpdateMessage | SnapshotMessage | PongMessage | AlertMessage;
 
 class WebSocketService {
   private ws: WebSocket | null = null;

@@ -6,6 +6,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { store } from '@/libs/redux/store';
 import { theme } from '@/styles/theme';
 import { CurrentUserProvider } from './CurrentUserProvider';
+import { ToastProvider } from './ToastProvider';
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -17,7 +18,7 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
       <CurrentUserProvider>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
       </CurrentUserProvider>
     </ReduxProvider>

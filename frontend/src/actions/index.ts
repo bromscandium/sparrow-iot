@@ -1,1 +1,1 @@
-export { loginAction, registerAction, logoutAction, getCurrentUserAction } from './auth';
+export { loginAction, registerAction, logoutAction, refreshTokenAction } from './auth';
