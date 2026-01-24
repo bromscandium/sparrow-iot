@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CookieNames, Routes } from '@/constants';
-import { getCookie } from './middlewareCookies';
+import { getCookie } from './proxyCookies';
 
 const authPaths = [Routes.Login.href, Routes.Register.href];
 

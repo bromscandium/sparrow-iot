@@ -3,6 +3,7 @@ import { LoginRequest, UserRegister } from '@/interfaces/auth';
 import { UserRead } from '@/interfaces';
 import { loginAction, registerAction, logoutAction, refreshTokenAction } from '@/actions/auth';
 import authApi from '@/api/auth';
+import { setUser } from './users';
 
 interface AuthErrors {
   email?: string;
@@ -25,14 +26,12 @@ interface RegisterFormState extends LoginRequest {
 }
 
 interface AuthState {
-  user: UserRead | null;
   isLoading: boolean;
   login: LoginFormState;
   register: RegisterFormState;
 }
 
 const initialState: AuthState = {
-  user: null,
   isLoading: true,
   login: {
     email: '',
@@ -61,7 +60,7 @@ export const loginThunk = createAsyncThunk<
     return rejectWithValue(result.error || 'Login failed');
   }
   const user = await authApi.me();
-  dispatch({ type: 'user/setUser', payload: user });
+  dispatch(setUser(user));
   return user;
 });
 
@@ -75,7 +74,7 @@ export const registerThunk = createAsyncThunk<
     return rejectWithValue(result.error || 'Registration failed');
   }
   const user = await authApi.me();
-  dispatch({ type: 'user/setUser', payload: user });
+  dispatch(setUser(user));
   return user;
 });
 
@@ -97,7 +96,7 @@ export const refreshThunk = createAsyncThunk<
     return rejectWithValue(result.error || 'Token refresh failed');
   }
   const user = await authApi.me();
-  dispatch({ type: 'user/setUser', payload: user });
+  dispatch(setUser(user));
   return user;
 });
 
@@ -129,6 +128,9 @@ const authSlice = createSlice({
     setRegisterErrors: (state, action: PayloadAction<AuthErrors>) => {
       state.register.errors = action.payload;
     },
+    setAuthLoading: (state, action: PayloadAction<boolean>) => {
+      state.isLoading = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -136,11 +138,10 @@ const authSlice = createSlice({
         state.login.isLoading = true;
         state.login.errors = {};
       })
-      .addCase(loginThunk.fulfilled, (state, action) => {
+      .addCase(loginThunk.fulfilled, (state) => {
         state.login.isLoading = false;
         state.login = initialState.login;
         state.isLoading = false;
-        state.user = action.payload;
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.login.isLoading = false;
@@ -150,26 +151,20 @@ const authSlice = createSlice({
         state.register.isLoading = true;
         state.register.errors = {};
       })
-      .addCase(registerThunk.fulfilled, (state, action) => {
+      .addCase(registerThunk.fulfilled, (state) => {
         state.register.isLoading = false;
         state.register = initialState.register;
         state.isLoading = false;
-        state.user = action.payload;
       })
       .addCase(registerThunk.rejected, (state, action) => {
         state.register.isLoading = false;
         state.register.errors = { general: action.payload };
       })
-      .addCase(logoutThunk.fulfilled, (state) => {
-        state.user = null;
-      })
-      .addCase(refreshThunk.fulfilled, (state, action) => {
+      .addCase(refreshThunk.fulfilled, (state) => {
         state.isLoading = false;
-        state.user = action.payload;
       })
       .addCase(refreshThunk.rejected, (state) => {
         state.isLoading = false;
-        state.user = null;
       });
   },
 });
@@ -183,6 +178,7 @@ export const {
   setRegisterConfirmPassword,
   setRegisterName,
   setRegisterErrors,
+  setAuthLoading,
 } = authSlice.actions;
 
 export const authReducer = authSlice.reducer;
