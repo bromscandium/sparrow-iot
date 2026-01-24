@@ -1,0 +1,38 @@
+[tool.poetry]
+name = "sparrow-iot-backend"
+version = "1.0.0"
+description = "Sparrow IoT Backend"
+authors = ["bromscandium", "NikStor03", "3ryoner", "Vlllddsss"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "0.128.0"
+uvicorn = {extras = ["standard"], version = "0.34.0"}
+pydantic = {extras = ["email"], version = "2.12.5"}
+pydantic-settings = "2.12.0"
+tortoise-orm = "0.25.3"
+psycopg = {extras = ["binary", "pool"], version = "3.3.2"}
+websockets = "15.0"
+aiomqtt = "2.5.0"
+bcrypt = "4.0.1"
+passlib = {extras = ["bcrypt"], version = "1.7.4"}
+PyJWT = "2.10.1"
+aiosmtplib = "5.0.0"
+python-multipart = "0.0.20"
+slowapi = "0.1.9"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "8.3.4"
+pytest-asyncio = "0.25.0"
+httpx = "0.28.1"
+polyfactory = "2.21.0"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
