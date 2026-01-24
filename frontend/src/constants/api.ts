@@ -7,16 +7,16 @@ export const ApiEndpoints = {
     ME: '/auth/me',
   },
   Users: {
-    BASE: '/users/',
+    BASE: '/users',
     BY_ID: (id: number) => `/users/${id}`,
   },
   Devices: {
-    BASE: '/devices/',
+    BASE: '/devices',
     BY_ID: (id: number) => `/devices/${id}`,
     CONTROL: (deviceId: number, actuator: string) => `/devices/${deviceId}/control/${actuator}`,
   },
   Sensors: {
-    BASE: '/sensors/',
+    BASE: '/sensors',
     BY_ID: (id: number) => `/sensors/${id}`,
     BY_DEVICE: (deviceId: number) => `/sensors/device/${deviceId}`,
   },
@@ -24,7 +24,7 @@ export const ApiEndpoints = {
     BY_SENSOR: (sensorId: number) => `/readings/sensor/${sensorId}`,
   },
   Notifications: {
-    BASE: '/notifications/',
+    BASE: '/notifications',
     BY_ID: (id: number) => `/notifications/${id}`,
     MARK_READ: (id: number) => `/notifications/${id}/read`,
   },

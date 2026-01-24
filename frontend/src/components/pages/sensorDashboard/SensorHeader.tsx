@@ -20,7 +20,7 @@ export const SensorHeader = ({ sensor, isDeviceOnline, lastReading, onBack }: Se
                     <ArrowBackIcon />
                 </IconButton>
                 <Box>
-                    <Typography variant="h4">{sensor.name}</Typography>
+                    <Typography variant="h4">{sensor.type}</Typography>
                     <Typography variant="body2" color="text.secondary">
                         Sensor ID: {sensor.id}
                     </Typography>

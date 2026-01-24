@@ -1,4 +1,5 @@
 export * from './common';
+export { BackButton, InfoField, DeleteDialog } from '@/components/common/info';
 export { SensorCard } from '@/components/pages/deviceDashboard/SensorCard';
 export { DeviceCard } from '@/components/pages/devices/DeviceCard';
 export { DeviceSettings } from '@/components/pages/deviceSettings/DeviceSettings';
@@ -8,7 +9,6 @@ export { UserForm } from '@/components/common/forms/UserForm';
 export { DeviceForm } from '@/components/common/forms/DeviceForm';
 export { Sidebar } from '@/components/common/sidebar/Sidebar';
 export { ErrorScreen } from '@/components/common/screens/ErrorScreen';
-export { LoadingScreen } from '@/components/common/screens/LoadingScreen';
 export { Security } from '@/components/pages/profile/Security';
 export { Session } from '@/components/pages/profile/Session';
 export { GeneralSection } from '@/components/pages/deviceDashboard/GeneralSection';

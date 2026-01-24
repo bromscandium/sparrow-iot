@@ -1,9 +1,13 @@
 import asyncio
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from tortoise.contrib.fastapi import register_tortoise
+from app.utils.rate_limit import limiter
 
 from app.api import (
     auth_router,
@@ -44,7 +48,10 @@ async def lifespan(app: FastAPI):
     await stop_offline_checker()
 
 
-app = FastAPI(title="Sparrow IoT Backend", lifespan=lifespan)
+app = FastAPI(title="Sparrow IoT Backend", lifespan=lifespan, redirect_slashes=False)
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -86,4 +93,3 @@ if __name__ == "__main__":
         port=settings.BACKEND_PORT,
         reload=True
     )
-

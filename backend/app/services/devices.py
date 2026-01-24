@@ -19,6 +19,7 @@ def _to_sensor_read(sensor) -> SensorRead:
         min_value=sensor.min_value,
         max_value=sensor.max_value,
         enabled=sensor.enabled,
+        last_updated=sensor.last_updated,
     )
 
 
@@ -29,6 +30,7 @@ def _to_device_read(device: Device) -> DeviceRead:
         name=device.name,
         location=device.location,
         is_online=device.is_online,
+        offline_timeout=device.offline_timeout,
         last_seen=device.last_seen,
         created_at=device.created_at,
         alerts_enabled=device.alerts_enabled,
@@ -54,12 +56,21 @@ async def get_all(user: User) -> list[Device]:
 
 
 async def create(data: DeviceCreate, owner: User) -> Device:
-    device = await Device.create(
-        name=data.name,
-        location=data.location,
-        owner=owner,
-    )
-    return device
+    existing = await Device.get_or_none(id=data.id).prefetch_related("owner")
+
+    if not existing:
+        raise HTTPException(status_code=404, detail="Device not found. Make sure the device is powered on and connected.")
+
+    # Check if already claimed by another user
+    if existing.owner.email != "system@local":
+        raise HTTPException(status_code=400, detail="Device already claimed by another user")
+
+    # Claim the device - transfer ownership from system to user
+    existing.owner = owner
+    existing.name = data.name
+    existing.location = data.location
+    await existing.save()
+    return existing
 
 
 async def update(device_id: int, data: DeviceUpdate, user: User) -> Device | None:

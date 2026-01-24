@@ -11,24 +11,19 @@ export const useWebSocket = () => {
 
   const handleMessage = useCallback(
     (message: WebSocketMessage) => {
-      console.log('[WS] Received:', message);
       switch (message.type) {
         case 'sensor_update': {
           const { device, sensor, value } = message as SensorUpdateMessage;
-          console.log('[WS] Dispatching sensor update:', { device, sensor, value });
-          dispatch(updateSensorValue({ deviceId: device, sensorName: sensor, value }));
-          dispatch(updateDeviceSensorValue({ deviceId: device, sensorName: sensor, value }));
+          dispatch(updateSensorValue({ deviceId: device, sensorType: sensor, value }));
+          dispatch(updateDeviceSensorValue({ deviceId: device, sensorType: sensor, value }));
           break;
         }
         case 'alert': {
           const alert = message as AlertMessage;
-          console.log('[WS] Alert received:', alert);
           showAlert(alert.message);
           break;
         }
         case 'snapshot':
-          console.log('[WS] Snapshot received');
-          break;
         case 'pong':
           break;
       }

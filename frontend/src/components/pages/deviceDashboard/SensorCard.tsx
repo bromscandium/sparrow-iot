@@ -33,8 +33,8 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
     >
       <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="h6" fontWeight={600} color="text.primary">
-            {sensor.name}
+          <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ textTransform: 'capitalize' }}>
+            {sensor.type}
           </Typography>
           <Chip
             label={statusLabel}

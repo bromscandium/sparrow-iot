@@ -11,8 +11,7 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
-    phone: str | None = None
-    avatar: str | None = None
+    password: str | None = None
 
 
 class UserRead(BaseModel):
@@ -20,8 +19,6 @@ class UserRead(BaseModel):
     id: int
     email: str
     name: str
-    phone: str | None
-    avatar: str | None
     role: str
     created_at: datetime
 

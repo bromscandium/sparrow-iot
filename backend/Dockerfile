@@ -8,7 +8,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY pyproject.toml poetry.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/pypoetry \
-    poetry lock && poetry install --no-root --only main
+    poetry install --no-root --only main
 
 COPY . /backend
 

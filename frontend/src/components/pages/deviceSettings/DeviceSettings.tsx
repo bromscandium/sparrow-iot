@@ -6,10 +6,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { DeviceRead } from '@/interfaces';
 import { AppDispatch, RootState } from '@/libs/redux/store';
 import { setSelectedDevice, updateDeviceThunk } from '@/libs/redux/slices/devices';
+import { updateSensorThunk } from '@/libs/redux/slices/sensors';
 import { GeneralSection } from './GeneralSection';
 import { NotificationsSection } from './NotificationsSection';
 import { SensorsSection } from './SensorsSection';
-import { DeviceUpdateSection } from './DeviceUpdateSection';
 
 type DeviceSettingsProps = {
     device: DeviceRead;
@@ -25,17 +25,33 @@ export function DeviceSettings({ device }: DeviceSettingsProps) {
 
     const currentDevice = selectedDevice ?? device;
 
-    const handleSave = () => {
-        dispatch(updateDeviceThunk({
+    const handleSave = async () => {
+        await dispatch(updateDeviceThunk({
             id: device.id,
             data: {
                 name: currentDevice.name,
                 location: currentDevice.location,
                 alerts_enabled: currentDevice.alerts_enabled,
                 email_notifications: currentDevice.email_notifications,
-                auto_update_firmware: currentDevice.auto_update_firmware,
             }
         }));
+
+        for (const sensor of currentDevice.sensors) {
+            const originalSensor = device.sensors.find(s => s.id === sensor.id);
+            if (originalSensor &&
+                (originalSensor.enabled !== sensor.enabled ||
+                 originalSensor.min_value !== sensor.min_value ||
+                 originalSensor.max_value !== sensor.max_value)) {
+                await dispatch(updateSensorThunk({
+                    id: sensor.id,
+                    data: {
+                        enabled: sensor.enabled,
+                        min_value: sensor.min_value,
+                        max_value: sensor.max_value,
+                    }
+                }));
+            }
+        }
     };
 
     const handleCancel = () => {
@@ -69,9 +85,12 @@ export function DeviceSettings({ device }: DeviceSettingsProps) {
         }
     };
 
-    const handleAutoUpdateChange = (auto_update_firmware: boolean) => {
+    const handleSensorMinMaxChange = (sensorId: number, minValue: number | null, maxValue: number | null) => {
         if (selectedDevice) {
-            dispatch(setSelectedDevice({ ...selectedDevice, auto_update_firmware }));
+            const updatedSensors = selectedDevice.sensors.map((s) =>
+                s.id === sensorId ? { ...s, min_value: minValue, max_value: maxValue } : s
+            );
+            dispatch(setSelectedDevice({ ...selectedDevice, sensors: updatedSensors }));
         }
     };
 
@@ -100,14 +119,7 @@ export function DeviceSettings({ device }: DeviceSettingsProps) {
                     sensors={currentDevice.sensors}
                     isDeviceOnline={currentDevice.is_online}
                     onToggle={handleSensorToggle}
-                />
-
-                <Divider sx={{ my: 2 }} />
-
-                <DeviceUpdateSection
-                    lastSeen={currentDevice.last_seen}
-                    autoUpdate={currentDevice.auto_update_firmware}
-                    onAutoUpdateChange={handleAutoUpdateChange}
+                    onMinMaxChange={handleSensorMinMaxChange}
                 />
 
                 <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>

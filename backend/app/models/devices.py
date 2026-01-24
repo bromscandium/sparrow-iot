@@ -7,11 +7,11 @@ class Device(models.Model):
         "models.User", related_name="devices", on_delete=fields.CASCADE
     )
     name = fields.CharField(max_length=255)
+    location = fields.CharField(max_length=255, default="")
     is_online = fields.BooleanField(default=False)
     offline_timeout = fields.IntField(default=15)
     alerts_enabled = fields.BooleanField(default=True)
     email_notifications = fields.BooleanField(default=True)
-    auto_update_firmware = fields.BooleanField(default=False)
     last_seen = fields.DatetimeField(null=True)
     created_at = fields.DatetimeField(auto_now_add=True)
 
@@ -19,3 +19,4 @@ class Device(models.Model):
 
     class Meta:
         table = "devices"
+        indexes = [("owner_id",), ("is_online",)]

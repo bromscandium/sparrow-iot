@@ -9,11 +9,12 @@ interface CenteredLayoutProps {
   sx?: SxProps<Theme>;
 }
 
-export const CenteredScreen = ({ children, minHeight = '70vh', sx }: CenteredLayoutProps) => {
+export const CenteredScreen = ({ children, minHeight = 'calc(100vh - 100px)', sx }: CenteredLayoutProps) => {
   return (
     <Box
       sx={{
         minHeight,
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

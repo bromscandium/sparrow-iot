@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { Box, Container, Grid, Typography, CircularProgress, Alert } from '@mui/material';
 import { useRouter, useParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
@@ -25,6 +25,10 @@ export default function DeviceDashboardPage() {
       dispatch(fetchDeviceByIdThunk(deviceId));
     }
   }, [dispatch, deviceId]);
+
+  const handleSensorClick = useCallback((sensorId: number) => {
+    router.push(`${Routes.Devices.href}/${deviceId}/sensor/${sensorId}`);
+  }, [router, deviceId]);
 
   if (loading && !device) {
     return (
@@ -53,10 +57,6 @@ export default function DeviceDashboardPage() {
       />
     );
   }
-
-  const handleSensorClick = (sensorId: number) => {
-    router.push(`${Routes.Devices.href}/${device.id}/sensor/${sensorId}`);
-  };
 
   return (
     <ErrorBoundary>

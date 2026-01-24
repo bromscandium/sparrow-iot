@@ -17,8 +17,6 @@ async def register(data: UserCreate) -> UserRead:
         id=user.id,
         email=user.email,
         name=user.name,
-        phone=user.phone,
-        avatar=user.avatar,
         role=user.role,
         created_at=user.created_at,
     )
@@ -29,8 +27,8 @@ async def login(credentials: UserLogin) -> TokenResponse:
     if not user or not await user_service.verify_password(user, credentials.password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    access_token = create_token({"sub": str(user.id)}, TokenType.ACCESS)
-    refresh_token = create_token({"sub": str(user.id)}, TokenType.REFRESH)
+    access_token = create_token({"sub": str(user.id), "role": user.role}, TokenType.ACCESS)
+    refresh_token = create_token({"sub": str(user.id), "role": user.role}, TokenType.REFRESH)
     return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
 
@@ -44,8 +42,8 @@ async def refresh(refresh_token: str) -> TokenResponse:
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
 
-    access_token = create_token({"sub": str(user.id)}, TokenType.ACCESS)
-    new_refresh_token = create_token({"sub": str(user.id)}, TokenType.REFRESH)
+    access_token = create_token({"sub": str(user.id), "role": user.role}, TokenType.ACCESS)
+    new_refresh_token = create_token({"sub": str(user.id), "role": user.role}, TokenType.REFRESH)
     return TokenResponse(access_token=access_token, refresh_token=new_refresh_token)
 
 
@@ -58,8 +56,6 @@ async def get_current_user_data(user: User) -> UserRead:
         id=user.id,
         email=user.email,
         name=user.name,
-        phone=user.phone,
-        avatar=user.avatar,
         role=user.role,
         created_at=user.created_at,
     )

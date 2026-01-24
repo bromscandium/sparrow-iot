@@ -1,6 +1,15 @@
-# Sparrow IoT Dashboard
+# Sparrow IoT Frontend
 
-IoT device monitoring dashboard built with Next.js 16, React 19, and Material UI.
+Next.js dashboard for the Sparrow IoT Platform with real-time sensor monitoring.
+
+## Tech Stack
+
+- **Next.js 16.1** - React framework with App Router
+- **React 19.2** - UI library
+- **Material UI 7.3** - Component library
+- **Redux Toolkit 2.11** - State management
+- **Recharts 3.6** - Data visualization
+- **TypeScript 5.9** - Type safety
 
 ## Quick Start
 
@@ -10,17 +19,27 @@ cd frontend
 # Install dependencies
 bun install
 
+# Configure environment
+cp .env.sample .env
+
 # Run development server
 bun run dev
-
-# Build for production
-bun run build
-
-# Start production server
-bun run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Open http://localhost:3000
+
+## Docker
+
+```bash
+# Run with Docker Compose (from root)
+docker compose up frontend
+
+# Or standalone
+docker build -t sparrow-frontend .
+docker run -p 3000:3000 sparrow-frontend
+```
+
+Uses `oven/bun:latest` image with hot-reload enabled.
 
 ## Scripts
 
@@ -33,120 +52,65 @@ Open [http://localhost:3000](http://localhost:3000)
 | `bun run lint:fix` | Fix ESLint errors |
 | `bun run type-check` | TypeScript type checking |
 
-## Tech Stack
+## Environment Variables
 
-- **Framework:** Next.js 16 (App Router)
-- **UI:** React 19, Material UI 7
-- **State:** Redux Toolkit
-- **Charts:** Recharts
-- **HTTP:** Axios
-
----
-
-## TODO
-
-### Admin Panel
-- [ ] Implement admin login authentication
-- [ ] Admin devices management (CRUD operations)
-- [ ] Admin device detail view with configuration editing
-- [ ] Admin sensor management with calibration settings
-- [ ] Admin profile with audit logging
-- [ ] User management capabilities
-
-### Authentication & Authorization
-- [ ] Implement role-based access control (admin/user)
-- [ ] Add real JWT token generation with cryptographic signing
-- [ ] Implement refresh token rotation
-- [ ] Add multi-factor authentication
-- [ ] Session management and logout from all devices
-
-### Backend Integration
-- [ ] Connect to real backend API
-- [ ] Replace mock data with API calls
-- [ ] Implement real-time updates (WebSocket/SSE)
-- [ ] Add proper error handling for API failures
-- [ ] Remove mock files from production build
-
-### UI Improvements
-- [ ] Add dark mode toggle
-- [ ] Improve responsive design for mobile
-- [ ] Add loading skeletons throughout the app
-- [ ] Implement toast notifications for user feedback
-- [ ] Add data export functionality (CSV, PDF)
-- [ ] Improve accessibility (ARIA labels, keyboard navigation)
-
----
-
-## Security Issues
-
-> **WARNING:** This codebase is NOT production-ready. Address all critical issues before deployment.
-
-### Critical
-
-| Issue | Location | Description |
-|-------|----------|-------------|
-| Hardcoded Credentials | `mocks/mockUsers.ts` | Test passwords in source code |
-| Base64 Token Encoding | `mocks/mockTokens.ts` | Tokens are NOT encrypted, only encoded |
-| No Token Signature | `mocks/mockTokens.ts` | Tokens can be forged by anyone |
-
-### High
-
-| Issue | Location | Description |
-|-------|----------|-------------|
-| Weak Password Validation | `helpers/validators.ts` | Minimum 4 characters, no complexity |
-| Mock Tokens in Auth Flow | `actions/auth.ts` | No real backend authentication |
-| No CSRF Protection | All forms | Missing CSRF tokens |
-| Insecure Cookies (Dev) | `helpers/cookies.ts` | Cookies not secure in development |
-
-### Medium
-
-| Issue | Location | Description |
-|-------|----------|-------------|
-| Weak Email Validation | `helpers/validators.ts` | Permissive regex allows invalid emails |
-| Console Logging | Multiple files | Sensitive data may leak to console |
-| No Rate Limiting | Auth endpoints | Brute force attacks possible |
-| Weak Middleware Auth | `libs/proxy/auth.ts` | No token expiration checking |
-
-### Required Security Fixes Before Production
-
-1. Replace mock token system with real JWT (RS256/HS256)
-2. Implement password hashing (bcrypt) on backend
-3. Increase password requirements (12+ chars, complexity)
-4. Remove all hardcoded credentials
-5. Add CSRF tokens to all forms
-6. Configure security headers (CSP, X-Frame-Options)
-7. Implement rate limiting
-8. Add token signature verification
-9. Remove console.log statements
-10. Move .env out of version control
-
----
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000   # Client-side
+API_URL=http://backend:8000                  # Server-side (Docker)
+```
 
 ## Project Structure
 
 ```
-frontend/src/
-├── app/                    # Next.js App Router pages
-│   ├── (private)/          # Authenticated routes
-│   │   ├── admin/          # Admin panel (TODO)
-│   │   ├── devices/        # Device management
-│   │   └── profile/        # User profile
-│   └── (public)/           # Public routes
-│       ├── admin/login/    # Admin login (TODO)
-│       └── auth/           # User auth
-├── components/             # React components
-│   ├── common/             # Shared components
-│   │   ├── chart/          # Chart components
-│   │   ├── screens/        # Layout screens
-│   │   └── ui/             # UI primitives
-│   └── pages/              # Page-specific components
-├── constants/              # App constants
-├── enums/                  # TypeScript enums
-├── helpers/                # Utility functions
-├── interfaces/             # TypeScript interfaces
-├── libs/                   # External integrations
-│   ├── axios/              # HTTP client
-│   ├── proxy/              # Middleware utilities
-│   └── redux/              # State management
-└── mocks/                  # Mock data (remove for production)
+src/
+├── app/                     # Next.js App Router
+│   ├── (private)/           # Authenticated routes
+│   │   ├── devices/         # Device management
+│   │   ├── profile/         # User profile
+│   │   └── admin/           # Admin panel
+│   └── (public)/            # Login & register
+├── components/
+│   ├── common/              # Reusable components
+│   │   ├── forms/           # AuthForm, DeviceForm
+│   │   ├── screens/         # CenteredScreen, ErrorScreen
+│   │   ├── sidebar/         # Navigation
+│   │   ├── search/          # SearchBar, DataTable
+│   │   ├── info/            # BackButton, InfoField, DeleteDialog
+│   │   ├── notifications/   # NotificationsModal
+│   │   └── toast/           # CalibrationToast
+│   └── pages/               # Page-specific components
+├── api/                     # API client functions
+├── libs/
+│   ├── redux/               # Store and slices
+│   └── http/                # Fetch wrapper
+├── hooks/                   # useWebSocket
+├── interfaces/              # TypeScript types
+├── constants/               # Routes, API endpoints
+└── helpers/                 # Utilities
 ```
+
+## Features
+
+### User
+- Real-time sensor monitoring with charts
+- Device claiming and configuration
+- Sensor threshold settings (min/max)
+- Notifications management
+
+### Admin
+- System statistics dashboard
+- User and device management
+- Sensor details and readings
+
+## Routes
+
+| Route | Description |
+|-------|-------------|
+| `/auth/login` | Login |
+| `/auth/register` | Register |
+| `/devices` | Device list |
+| `/devices/[id]` | Device dashboard |
+| `/devices/[id]/settings` | Device settings |
+| `/admin` | Admin dashboard |
+| `/admin/devices` | All devices |
+| `/admin/users` | All users |

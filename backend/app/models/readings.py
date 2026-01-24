@@ -12,3 +12,4 @@ class SensorReading(models.Model):
 
     class Meta:
         table = "sensor_readings"
+        indexes = [("sensor_id",), ("sensor_id", "timestamp")]

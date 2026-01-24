@@ -54,25 +54,29 @@ export const loginThunk = createAsyncThunk<
   UserRead,
   LoginRequest,
   { rejectValue: string }
->('auth/login', async (credentials, { rejectWithValue }) => {
+>('auth/login', async (credentials, { rejectWithValue, dispatch }) => {
   const result = await loginAction(credentials);
 
   if (!result.success) {
     return rejectWithValue(result.error || 'Login failed');
   }
-  return await authApi.me();
+  const user = await authApi.me();
+  dispatch({ type: 'user/setUser', payload: user });
+  return user;
 });
 
 export const registerThunk = createAsyncThunk<
   UserRead,
   UserRegister,
   { rejectValue: string }
->('auth/register', async (data, { rejectWithValue }) => {
+>('auth/register', async (data, { rejectWithValue, dispatch }) => {
   const result = await registerAction(data);
   if (!result.success) {
     return rejectWithValue(result.error || 'Registration failed');
   }
-  return await authApi.me();
+  const user = await authApi.me();
+  dispatch({ type: 'user/setUser', payload: user });
+  return user;
 });
 
 export const logoutThunk = createAsyncThunk<void, void, { rejectValue: string }>(
@@ -87,12 +91,14 @@ export const refreshThunk = createAsyncThunk<
   UserRead,
   void,
   { rejectValue: string }
->('auth/refresh', async (_, { rejectWithValue }) => {
+>('auth/refresh', async (_, { rejectWithValue, dispatch }) => {
   const result = await refreshTokenAction();
   if (!result.success) {
     return rejectWithValue(result.error || 'Token refresh failed');
   }
-  return await authApi.me();
+  const user = await authApi.me();
+  dispatch({ type: 'user/setUser', payload: user });
+  return user;
 });
 
 const authSlice = createSlice({

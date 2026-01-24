@@ -6,7 +6,8 @@ class Sensor(models.Model):
     device = fields.ForeignKeyField(
         "models.Device", related_name="sensors", on_delete=fields.CASCADE
     )
-    type = fields.CharField(max_length=50, default="generic")
+    name = fields.CharField(max_length=100, default="")
+    type = fields.CharField(max_length=50, default="unknown")
     unit = fields.CharField(max_length=20, default="")
     current_value = fields.FloatField(null=True)
     min_value = fields.FloatField(null=True)
@@ -19,3 +20,4 @@ class Sensor(models.Model):
 
     class Meta:
         table = "sensors"
+        indexes = [("device_id",), ("device_id", "type")]

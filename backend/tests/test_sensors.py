@@ -18,9 +18,9 @@ class TestSensorModel:
         assert sensor.current_value is None
 
     async def test_sensor_defaults(self, db, test_device):
-        sensor = await Sensor.create(device=test_device, type="generic")
+        sensor = await Sensor.create(device=test_device, type="unknown")
 
-        assert sensor.type == "generic"
+        assert sensor.type == "unknown"
         assert sensor.unit == ""
         assert sensor.current_value is None
         assert sensor.min_value is None

@@ -9,19 +9,15 @@ export interface UserCreate {
 export interface UserUpdate {
   name?: string;
   email?: string;
-  phone?: string;
-  avatar?: string;
+  password?: string;
 }
 
 export interface UserRead {
   id: number;
   email: string;
   name: string;
-  phone: string | null;
-  avatar: string | null;
   role: Roles;
   created_at: string;
-  createdAt?: string;
 }
 
 export interface UserReadAll {

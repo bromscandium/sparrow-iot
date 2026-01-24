@@ -9,4 +9,4 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 
 COPY . .
 
-CMD ["sh", "-c", "bun run dev --port ${FRONTEND_PORT}"]
+CMD ["sh", "-c", "bun run dev --hostname 0.0.0.0 --port ${FRONTEND_PORT:-3000}"]

@@ -1,6 +1,6 @@
 from fastapi import HTTPException
 from app.models import User
-from app.schemas.users import UserCreate, UserUpdate, UserRead, UserReadAll
+from app.schemas.users import UserCreate, UserUpdate, UserRead
 from app.schemas.common import DeletedResponse
 
 
@@ -29,6 +29,11 @@ async def update(user_id: int, data: UserUpdate) -> User | None:
         return None
 
     update_data = data.model_dump(exclude_unset=True)
+
+    # Handle password separately (needs hashing)
+    if "password" in update_data:
+        user.set_password(update_data.pop("password"))
+
     for field, value in update_data.items():
         setattr(user, field, value)
 
@@ -53,19 +58,17 @@ def _to_user_read(user: User) -> UserRead:
         id=user.id,
         email=user.email,
         name=user.name,
-        phone=user.phone,
-        avatar=user.avatar,
         role=user.role,
         created_at=user.created_at,
     )
 
 
-async def list_all(current_user: User) -> UserReadAll:
+async def list_all(current_user: User) -> list[UserRead]:
     if current_user.role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
 
     users = await get_all()
-    return UserReadAll(users=[_to_user_read(u) for u in users])
+    return [_to_user_read(u) for u in users]
 
 
 async def get_by_id_for_user(user_id: int, current_user: User) -> UserRead:

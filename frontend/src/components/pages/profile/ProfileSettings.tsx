@@ -18,7 +18,7 @@ export const ProfileSettings = () => {
 
     if (!currentUser) return null;
 
-    const handleUpdateUserInfo = (data: { name: string; email: string; phone: string }) => {
+    const handleUpdateUserInfo = (data: { name: string; email: string }) => {
         dispatch(updateUserThunk({ id: currentUser.id, data }));
     };
 
@@ -34,8 +34,7 @@ export const ProfileSettings = () => {
             <UserInfo
                 name={currentUser.name}
                 email={currentUser.email}
-                phone={currentUser.phone || ''}
-                createdAt={currentUser.createdAt || currentUser.created_at}
+                createdAt={currentUser.created_at}
                 onUpdate={handleUpdateUserInfo}
             />
 

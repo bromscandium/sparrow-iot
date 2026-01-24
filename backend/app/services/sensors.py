@@ -8,6 +8,7 @@ from app.services import devices as device_service
 def _to_sensor_read(sensor: Sensor) -> SensorRead:
     return SensorRead(
         id=sensor.id,
+        name=sensor.name,
         type=sensor.type,
         unit=sensor.unit,
         current_value=sensor.current_value,

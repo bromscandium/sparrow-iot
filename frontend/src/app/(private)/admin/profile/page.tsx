@@ -1,8 +1,42 @@
+'use client';
+
+import {Box, Typography, CircularProgress, Container} from '@mui/material';
+import {useSelector} from 'react-redux';
+import {RootState} from '@/libs/redux/store';
+import {ProfileSettings} from '@/components/pages/profile/ProfileSettings';
+import {ErrorScreen} from '@/components/common/screens/ErrorScreen';
+import {CenteredScreen} from "@/components";
+
 export default function AdminProfilePage() {
+  const {currentUser, loading} = useSelector((state: RootState) => state.user);
+
+  if (loading) {
     return (
-        <div>
-            <h1>Admin Profile</h1>
-            <p>Not implemented</p>
-        </div>
+      <CenteredScreen>
+        <CircularProgress/>
+      </CenteredScreen>
     );
+  }
+
+  if (!currentUser) {
+    return (
+      <ErrorScreen
+        title="Profile unavailable"
+        description="We couldn't load your profile right now. Please try again later."
+        onRetry={() => window.location.reload()}
+      />
+    );
+  }
+
+  return (
+    <Box>
+
+      <Box sx={{minHeight: '100vh', bgcolor: 'background.default', py: 4}}>
+        <Container maxWidth="lg">
+          <Typography variant="h4" mb={4}> Admin Profile</Typography>
+          <ProfileSettings/>
+        </Container>
+      </Box>
+    </Box>
+  );
 }

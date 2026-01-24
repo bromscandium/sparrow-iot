@@ -16,15 +16,14 @@ import {UserAvatar} from "@/components";
 interface UserInfoProps {
     name: string;
     email: string;
-    phone: string;
     createdAt: string;
-    onUpdate: (data: { name: string; email: string; phone: string }) => void;
+    onUpdate: (data: { name: string; email: string }) => void;
 }
 
-export const UserInfo = ({ name, email, phone, createdAt, onUpdate }: UserInfoProps) => {
+export const UserInfo = ({ name, email, createdAt, onUpdate }: UserInfoProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-    const [formData, setFormData] = useState({ name, email, phone });
+    const [formData, setFormData] = useState({ name, email });
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const handleSave = () => {
@@ -33,7 +32,7 @@ export const UserInfo = ({ name, email, phone, createdAt, onUpdate }: UserInfoPr
     };
 
     const handleCancel = () => {
-        setFormData({ name, email, phone });
+        setFormData({ name, email });
         setAvatarPreview(null);
         setIsEditing(false);
     };
@@ -126,13 +125,6 @@ export const UserInfo = ({ name, email, phone, createdAt, onUpdate }: UserInfoPr
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             />
-                            <TextField
-                                fullWidth
-                                label="Phone"
-                                type="tel"
-                                value={formData.phone}
-                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            />
                         </Box>
 
                         <Box display="flex" gap={2} justifyContent="flex-end">
@@ -165,7 +157,6 @@ export const UserInfo = ({ name, email, phone, createdAt, onUpdate }: UserInfoPr
                             />
                         </Box>
                         <Typography variant="body2" color="text.secondary">{email}</Typography>
-                        {phone && <Typography variant="body2" color="text.secondary">{phone}</Typography>}
                         <Typography variant="caption" color="text.secondary">
                             Registered: {new Date(createdAt).toLocaleDateString()}
                         </Typography>

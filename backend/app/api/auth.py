@@ -1,26 +1,30 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from app.models import User
 from app.schemas.auth import UserCreate, UserLogin, TokenResponse, RefreshRequest
 from app.schemas.users import UserRead
 from app.schemas.common import LogoutResponse
 from app.dependencies.auth import get_current_user
 from app.services import auth as auth_service
+from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 @router.post("/register", response_model=UserRead)
-async def register(user_data: UserCreate):
+@limiter.limit("5/minute")
+async def register(request: Request, user_data: UserCreate):
     return await auth_service.register(user_data)
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(credentials: UserLogin):
+@limiter.limit("10/minute")
+async def login(request: Request, credentials: UserLogin):
     return await auth_service.login(credentials)
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh(data: RefreshRequest):
+@limiter.limit("30/minute")
+async def refresh(request: Request, data: RefreshRequest):
     return await auth_service.refresh(data.refresh_token)
 
 

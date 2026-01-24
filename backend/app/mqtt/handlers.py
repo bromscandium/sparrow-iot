@@ -5,58 +5,9 @@ from app.models import Device, Sensor, SensorReading, User
 from app.websockets.manager import broadcast
 from app.services import notifications as notification_service
 from app.utils import get_logger
+from app.mqtt.config import get_sensor_config
 
 logger = get_logger("mqtt.handlers")
-
-SENSOR_CONFIGS = {
-    "temperature": {
-        "type": "temperature",
-        "unit": "°C",
-        "min_value": -10.0,
-        "max_value": 50.0,
-    },
-    "humidity": {
-        "type": "humidity",
-        "unit": "%",
-        "min_value": 0.0,
-        "max_value": 100.0,
-    },
-    "mq5_analog": {
-        "type": "mq5",
-        "unit": "ppm",
-        "min_value": 0.0,
-        "max_value": 10000.0,
-    },
-    "mq9_analog": {
-        "type": "mq9",
-        "unit": "ppm",
-        "min_value": 0.0,
-        "max_value": 10000.0,
-    },
-    "mq5_alert": {
-        "type": "mq5_alert",
-        "unit": "",
-        "min_value": None,
-        "max_value": 0.0,
-    },
-    "mq9_alert": {
-        "type": "mq9_alert",
-        "unit": "",
-        "min_value": None,
-        "max_value": 0.0,
-    },
-}
-
-
-def get_sensor_config(raw_key: str) -> dict:
-    if raw_key in SENSOR_CONFIGS:
-        return SENSOR_CONFIGS[raw_key]
-    return {
-        "type": raw_key,
-        "unit": "",
-        "min_value": None,
-        "max_value": None,
-    }
 
 
 def parse_topic(topic: str) -> str | None:
@@ -154,6 +105,7 @@ async def handle_mqtt_message(topic: str, payload: bytes):
             device = await Device.create(
                 id=int(device_id),
                 name=f"Device {device_id}",
+                location="",
                 owner=system_user
             )
             logger.info(f"Auto-created device {device_id}")
@@ -163,7 +115,7 @@ async def handle_mqtt_message(topic: str, payload: bytes):
         await device.save(update_fields=["last_seen", "is_online"])
 
         existing_sensors_list = await Sensor.filter(device=device)
-        existing_sensors = {s.type: s for s in existing_sensors_list}
+        existing_sensors = {s.name: s for s in existing_sensors_list}
 
         for sensor_payload in sensors_data:
             config = sensor_payload.get("config")
@@ -173,17 +125,19 @@ async def handle_mqtt_message(topic: str, payload: bytes):
             if sensor_type is None or value is None:
                 continue
 
-            sensor = existing_sensors.get(sensor_type)
+            sensor_name = config.get("name", sensor_type)
+            sensor = existing_sensors.get(sensor_name)
             if not sensor:
                 sensor = await Sensor.create(
                     device=device,
+                    name=sensor_name,
                     type=sensor_type,
                     unit=config.get("unit", ""),
                     min_value=config.get("min_value"),
                     max_value=config.get("max_value"),
                 )
-                existing_sensors[sensor_type] = sensor
-                logger.info(f"Auto-created sensor '{sensor_type}' for device {device_id}")
+                existing_sensors[sensor_name] = sensor
+                logger.info(f"Auto-created sensor '{sensor_name}' ({sensor_type}) for device {device_id}")
 
             sensor.current_value = float(value)
             sensor.last_updated = datetime.now(UTC)

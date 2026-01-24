@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo, useCallback } from 'react';
 import { Box, Typography } from '@mui/material';
 import type { SensorReading } from '@/interfaces';
 import type { HoveredPointData } from '@/helpers';
@@ -32,22 +32,39 @@ export const SensorLineChart = memo(({
     onMouseMove,
     onMouseLeave,
 }: SensorLineChartProps) => {
-    const calculateY = (value: number): number => {
+    const calculateY = useCallback((value: number): number => {
         return CHART_HEIGHT - CHART_PADDING_TOP -
             ((value - minValue) / (maxValue - minValue)) * CHART_CONTENT_HEIGHT;
-    };
+    }, [minValue, maxValue]);
 
-    const generatePath = (closePath: boolean): string => {
+    const { linePath, areaPath } = useMemo(() => {
+        if (data.length === 0) return { linePath: '', areaPath: '' };
+
         const points = data.map((point, index) => {
             const x = (index / (data.length - 1)) * CHART_WIDTH;
             const y = calculateY(point.value);
             return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
         }).join(' ');
 
-        return closePath
-            ? `${points} L ${CHART_WIDTH} ${CHART_HEIGHT} L 0 ${CHART_HEIGHT} Z`
-            : points;
-    };
+        return {
+            linePath: points,
+            areaPath: `${points} L ${CHART_WIDTH} ${CHART_HEIGHT} L 0 ${CHART_HEIGHT} Z`,
+        };
+    }, [data, calculateY]);
+
+    const gridLines = useMemo(() =>
+        Array.from({ length: GRID_LINES }, (_, i) => (
+            <line
+                key={i}
+                x1="0"
+                y1={CHART_PADDING_TOP + i * 50}
+                x2={CHART_WIDTH}
+                y2={CHART_PADDING_TOP + i * 50}
+                stroke="#E5E7EB"
+                strokeWidth="1"
+                strokeDasharray="4"
+            />
+        )), []);
 
     return (
         <Box
@@ -88,27 +105,16 @@ export const SensorLineChart = memo(({
                     </linearGradient>
                 </defs>
 
-                {Array.from({ length: GRID_LINES }, (_, i) => (
-                    <line
-                        key={i}
-                        x1="0"
-                        y1={CHART_PADDING_TOP + i * 50}
-                        x2={CHART_WIDTH}
-                        y2={CHART_PADDING_TOP + i * 50}
-                        stroke="#E5E7EB"
-                        strokeWidth="1"
-                        strokeDasharray="4"
-                    />
-                ))}
+                {gridLines}
 
                 <path
-                    d={generatePath(true)}
+                    d={areaPath}
                     fill={`url(#chartGradient-${sensorId})`}
                     stroke="none"
                 />
 
                 <path
-                    d={generatePath(false)}
+                    d={linePath}
                     fill="none"
                     stroke={color}
                     strokeWidth="3"

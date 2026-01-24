@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from app.models import User
-from app.schemas.users import UserRead, UserUpdate, UserReadAll
+from app.schemas.users import UserRead, UserUpdate
 from app.schemas.common import DeletedResponse
 from app.dependencies.auth import get_current_user
 from app.services import users as user_service
@@ -8,7 +8,7 @@ from app.services import users as user_service
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
-@router.get("/", response_model=UserReadAll)
+@router.get("", response_model=list[UserRead])
 async def list_users(current_user: User = Depends(get_current_user)):
     return await user_service.list_all(current_user)
 

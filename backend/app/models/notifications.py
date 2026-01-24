@@ -12,3 +12,4 @@ class Notification(models.Model):
 
     class Meta:
         table = "notifications"
+        indexes = [("user_id",), ("user_id", "is_read")]

@@ -1,5 +1,6 @@
 'use client';
 
+import { memo, useCallback } from 'react';
 import { Box, Typography, Chip } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import type { DeviceRead } from '@/interfaces';
@@ -9,12 +10,12 @@ interface DeviceCardProps {
   device: DeviceRead;
 }
 
-export const DeviceCard = ({ device }: DeviceCardProps) => {
+export const DeviceCard = memo(function DeviceCard({ device }: DeviceCardProps) {
   const router = useRouter();
 
-  const handleClick = () => {
+  const handleClick = useCallback(() => {
     router.push(`${Routes.Devices.href}/${device.id}`);
-  };
+  }, [router, device.id]);
 
   return (
     <Box
@@ -43,12 +44,9 @@ export const DeviceCard = ({ device }: DeviceCardProps) => {
           color={device.is_online ? 'success' : 'error'}
         />
       </Box>
-      <Typography variant="body2" color="text.secondary">
-        {device.location}
-      </Typography>
       <Typography variant="caption" color="text.secondary">
         {device.sensors.length} sensor{device.sensors.length !== 1 ? 's' : ''}
       </Typography>
     </Box>
   );
-};
+});

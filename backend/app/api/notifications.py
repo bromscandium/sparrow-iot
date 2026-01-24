@@ -8,12 +8,12 @@ from app.services import notifications as notification_service
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 
-@router.get("/", response_model=list[NotificationRead])
+@router.get("", response_model=list[NotificationRead])
 async def list_notifications(current_user: User = Depends(get_current_user)):
     return await notification_service.list_all(current_user)
 
 
-@router.post("/", response_model=NotificationRead)
+@router.post("", response_model=NotificationRead)
 async def create_notification(
     data: NotificationCreate,
     current_user: User = Depends(get_current_user),

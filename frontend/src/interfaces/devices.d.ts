@@ -1,6 +1,7 @@
 import { SensorRead } from './sensors';
 
 export interface DeviceCreate {
+  id: number;
   name: string;
   location?: string;
 }
@@ -8,9 +9,9 @@ export interface DeviceCreate {
 export interface DeviceUpdate {
   name?: string;
   location?: string;
+  offline_timeout?: number;
   alerts_enabled?: boolean;
   email_notifications?: boolean;
-  auto_update_firmware?: boolean;
 }
 
 export interface DeviceRead {
@@ -18,10 +19,10 @@ export interface DeviceRead {
   name: string;
   location: string;
   is_online: boolean;
-  last_seen: string | null;
-  created_at: string;
+  offline_timeout: number;
   alerts_enabled: boolean;
   email_notifications: boolean;
-  auto_update_firmware: boolean;
+  last_seen: string | null;
+  created_at: string;
   sensors: SensorRead[];
 }

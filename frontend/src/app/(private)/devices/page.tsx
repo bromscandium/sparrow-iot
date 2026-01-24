@@ -7,6 +7,7 @@ import { DeviceCard } from '@/components/pages/devices/DeviceCard';
 import { fetchDevicesThunk } from '@/libs/redux/slices/devices';
 import { AppDispatch, RootState } from '@/libs/redux/store';
 import { useWebSocket } from '@/hooks';
+import {CenteredScreen, ErrorScreen} from "@/components";
 
 export default function DevicesPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -18,11 +19,21 @@ export default function DevicesPage() {
     dispatch(fetchDevicesThunk());
   }, [dispatch]);
 
+  if (!devices) {
+    return (
+      <ErrorScreen
+        title="Device unavailable"
+        description="We couldn't load your devices right now. Please try again later."
+        onRetry={() => window.location.reload()}
+      />
+    );
+  }
+
   if (loading && devices.length === 0) {
     return (
-      <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <CenteredScreen>
         <CircularProgress />
-      </Box>
+      </CenteredScreen>
     );
   }
 

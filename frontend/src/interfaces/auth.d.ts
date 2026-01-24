@@ -26,5 +26,6 @@ export interface JWTPayload {
   sub: string;
   exp: number;
   type: string;
+  role: 'user' | 'admin';
 }
 
