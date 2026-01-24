@@ -8,7 +8,7 @@ A full-stack IoT monitoring platform for managing devices and sensors with real-
 |-------|------------|
 | **Backend** | FastAPI 0.128, Tortoise ORM, PostgreSQL 16 |
 | **Frontend** | Next.js 16, React 19, Material UI 7, Redux Toolkit |
-| **Real-time** | WebSockets, MQTT (HiveMQ) |
+| **Real-time** | WebSockets, MQTT |
 | **Auth** | JWT with bcrypt password hashing |
 | **Charts** | Recharts |
 | **Container** | Docker Compose |
