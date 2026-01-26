@@ -1,9 +1,9 @@
 import time
 from machine import Pin
-from bp.fsm import State
+from embedded.fsm import State
 
 
-button = Pin(22, Pin.IN, Pin.PULL_UP)
+button = Pin(20, Pin.IN, Pin.PULL_UP)
 
 
 def wait_press_state():

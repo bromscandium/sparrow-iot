@@ -1,22 +1,30 @@
 def render(template_name, **params):
-    base_path = "bp/webapp/templates/base.html"
-    content_path = "bp/webapp/templates/" + template_name
+    base_path = "embedded/webapp/pages/base.html"
+    content_path = "embedded/webapp/pages/" + template_name
 
-    # 1) читаем контент страницы
     with open(content_path) as f:
         content = f.read()
 
-    # 2) подставляем параметры в контентный шаблон
-    for key, val in params.items():
-        placeholder = "{{" + key + "}}"
-        content = content.replace(placeholder, str(val))
+    if params.get("mqtt_ssl"):
+        content = content.replace("{{ mqtt_ssl_checked }}", "checked")
+    else:
+        content = content.replace("{{ mqtt_ssl_checked }}", "")
 
-    # 3) читаем базовый шаблон
+    for key, val in params.items():
+        value = "" if val is None else str(val)
+
+        content = content.replace("{{ " + key + " }}", value)
+        content = content.replace("{{" + key + "}}", value)
+
     with open(base_path) as f:
         base = f.read()
 
-    # 4) вставляем контент и заголовок
     base = base.replace("{{content}}", content)
     base = base.replace("{{title}}", params.get("title", ""))
 
     return base
+
+
+def get_form_value(form, key, default=""):
+    value = form.get(key, default)
+    return value[0] if isinstance(value, list) else value
