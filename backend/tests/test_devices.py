@@ -24,7 +24,6 @@ class TestDeviceModel:
         assert device.offline_timeout == 15
         assert device.alerts_enabled is True
         assert device.email_notifications is True
-        assert device.auto_update_firmware is False
         assert device.is_online is False
         assert device.last_seen is None
 
@@ -68,10 +67,21 @@ class TestDeviceService:
         assert exc_info.value.status_code == 404
 
     async def test_create(self, db, test_user):
-        data = DeviceCreate(name="New Device")
+        from app.models import User
+        system_user = User(email="system@local", name="System")
+        system_user.set_password("system")
+        await system_user.save()
+
+        unclaimed_device = await Device.create(
+            id=12345,
+            name="Unclaimed Device",
+            owner=system_user,
+        )
+
+        data = DeviceCreate(id=12345, name="New Device")
         result = await device_service.create_for_user(data, test_user)
 
-        assert result.id is not None
+        assert result.id == 12345
         assert result.name == "New Device"
         assert result.offline_timeout == 15
         assert result.sensors == []
@@ -112,7 +122,7 @@ class TestDeviceService:
         result = await device_service.delete_for_user(test_device.id, test_user)
 
         assert result.status == "deleted"
-        device = await device_service.get_by_id(test_device.id)
+        device = await Device.get_or_none(id=test_device.id)
         assert device is None
 
     async def test_delete_not_found(self, db, test_user):

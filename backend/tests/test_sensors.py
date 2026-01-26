@@ -8,37 +8,42 @@ class TestSensorModel:
     async def test_create_sensor(self, db, test_device):
         sensor = await Sensor.create(
             device=test_device,
+            name="Temperature",
             type="temperature",
             unit="°C",
         )
 
         assert sensor.id is not None
+        assert sensor.name == "Temperature"
         assert sensor.type == "temperature"
         assert sensor.unit == "°C"
         assert sensor.current_value is None
 
     async def test_sensor_defaults(self, db, test_device):
-        sensor = await Sensor.create(device=test_device, type="unknown")
+        sensor = await Sensor.create(
+            device=test_device,
+            name="Unknown Sensor",
+            type="unknown"
+        )
 
         assert sensor.type == "unknown"
         assert sensor.unit == ""
         assert sensor.current_value is None
-        assert sensor.min_value is None
-        assert sensor.max_value is None
-        assert sensor.status == "normal"
+        assert sensor.status == "good"  # Changed from "normal"
         assert sensor.enabled is True
 
-    async def test_sensor_with_thresholds(self, db, test_device):
+    async def test_sensor_with_value_and_status(self, db, test_device):
         sensor = await Sensor.create(
             device=test_device,
+            name="Temperature",
             type="temperature",
             unit="°C",
-            min_value=-10.0,
-            max_value=50.0,
+            current_value=22.5,
+            status="good",
         )
 
-        assert sensor.min_value == -10.0
-        assert sensor.max_value == 50.0
+        assert sensor.current_value == 22.5
+        assert sensor.status == "good"
 
 
 class TestSensorService:
@@ -80,25 +85,25 @@ class TestSensorService:
         assert exc_info.value.status_code == 403
 
     async def test_create_for_device(self, db, test_user, test_device):
-        data = SensorCreate(type="humidity", unit="%")
-        result = await sensor_service.create_for_device(test_device.id, data, test_user)
-
-        assert result.id is not None
-        assert result.type == "humidity"
-        assert result.unit == "%"
-
-    async def test_create_for_device_with_thresholds(self, db, test_user, test_device):
         data = SensorCreate(
-            type="pressure",
-            unit="hPa",
-            min_value=900.0,
-            max_value=1100.0,
+            name="Humidity",
+            type="humidity",
+            unit="%"
         )
         result = await sensor_service.create_for_device(test_device.id, data, test_user)
 
-        assert result.type == "pressure"
-        assert result.min_value == 900.0
-        assert result.max_value == 1100.0
+        assert result.id is not None
+        assert result.name == "Humidity"
+        assert result.type == "humidity"
+        assert result.unit == "%"
+
+    async def test_create_for_device_with_config(self, db, test_user, test_device):
+        data = SensorCreate(type="temperature")
+        result = await sensor_service.create_for_device(test_device.id, data, test_user)
+
+        assert result.type == "temperature"
+        assert result.name == "Temperature"  # From config
+        assert result.unit == "°C"  # From config
 
     async def test_create_for_device_not_found(self, db, test_user):
         data = SensorCreate(type="humidity", unit="%")
@@ -113,12 +118,11 @@ class TestSensorService:
 
         assert result.unit == "K"
 
-    async def test_update_thresholds(self, db, test_user, test_sensor):
-        data = SensorUpdate(min_value=0.0, max_value=100.0)
+    async def test_update_name(self, db, test_user, test_sensor):
+        data = SensorUpdate(name="My Custom Temperature Sensor")
         result = await sensor_service.update_for_user(test_sensor.id, data, test_user)
 
-        assert result.min_value == 0.0
-        assert result.max_value == 100.0
+        assert result.name == "My Custom Temperature Sensor"
 
     async def test_update_enabled(self, db, test_user, test_sensor):
         data = SensorUpdate(enabled=False)

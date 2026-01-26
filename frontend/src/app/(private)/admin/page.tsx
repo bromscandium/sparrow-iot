@@ -76,15 +76,7 @@ export default function AdminDashboardPage() {
                 Admin Dashboard
             </Typography>
 
-            <Grid container spacing={3}>
-                {stats.map((stat) => (
-                    <Grid key={stat.title} size={{ xs: 12, sm: 6, md: 3 }}>
-                        <StatCard {...stat} />
-                    </Grid>
-                ))}
-            </Grid>
-
-            <Box mt={4}>
+            <Box mb={4}>
                 <Card>
                     <CardContent>
                         <Typography color="text.secondary">
@@ -93,6 +85,15 @@ export default function AdminDashboardPage() {
                     </CardContent>
                 </Card>
             </Box>
+
+            <Grid container spacing={3}>
+                {stats.map((stat) => (
+                  <Grid key={stat.title} size={{ xs: 12, sm: 6 }}>
+                      <StatCard {...stat} />
+                  </Grid>
+                ))}
+            </Grid>
+
         </Box>
     );
 }

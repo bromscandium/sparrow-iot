@@ -3,9 +3,6 @@ import {
     Box,
     Button,
     Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
     TextField,
     Stack,
     CircularProgress,
@@ -78,111 +75,136 @@ export const DeviceForm = ({ open, onClose }: DeviceFormProps) => {
                 onClose={handleClose}
                 maxWidth="sm"
                 fullWidth
-                sx={{
-                    '& .MuiDialogTitle-root': {
-                        backgroundColor: '#FFFFFF',
-                        fontWeight: 700,
-                        fontSize: 20,
-                        padding: '20px 24px 8px',
-                        color: '#111827',
-                    },
-                    '& .MuiDialogContent-root': {
-                        backgroundColor: '#FFFFFF',
-                        padding: '8px 24px 20px',
-                    },
-                    '& .MuiDialogActions-root': {
-                        backgroundColor: '#FFFFFF',
-                        padding: '0 24px 20px',
-                    },
-                    '& .MuiOutlinedInput-root': {
-                        borderRadius: 2,
-                        backgroundColor: '#FFFFFF',
-                        '& fieldset': {
-                            borderColor: '#E5E7EB',
-                            borderWidth: 2,
+                slotProps={{
+                    paper: {
+                        sx: {
+                            borderRadius: 2,
+                            boxShadow: 'none',
+                            bgcolor: '#FFFFFF',
+                            color: '#111827',
                         },
-                        '&:hover fieldset': {
-                            borderColor: '#CBD5E1',
-                        },
-                        '&.Mui-focused fieldset': {
-                            borderColor: '#10B981',
-                            borderWidth: 2,
-                        },
-                    },
-                    '& .MuiInputLabel-root': {
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: '#6B7280',
-                        '&.Mui-focused': {
-                            color: '#10B981',
-                        },
-                    },
-                    '& .MuiInputBase-input': {
-                        fontSize: 15,
-                        fontWeight: 500,
-                        color: '#111827',
                     },
                 }}
             >
                 <form onSubmit={handleSubmit}>
-                    <DialogTitle>Add new device</DialogTitle>
-                    <DialogContent>
-                        <Box mt={1}>
-                            <Stack spacing={2}>
-                                <TextField
-                                    label="Device ID"
-                                    placeholder="Check the ID on device box"
-                                    fullWidth
-                                    size="small"
-                                    type="number"
-                                    value={deviceId}
-                                    onChange={(e) => setDeviceId(e.target.value)}
-                                    disabled={loading}
-                                    required
-                                />
-                                <TextField
-                                    label="Device name"
-                                    placeholder="e.g. Living Room Sensor"
-                                    fullWidth
-                                    size="small"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    disabled={loading}
-                                    required
-                                />
-                                <TextField
-                                    label="Location"
-                                    placeholder="e.g. Kitchen, Bedroom, Hall"
-                                    fullWidth
-                                    size="small"
-                                    value={location}
-                                    onChange={(e) => setLocation(e.target.value)}
-                                    disabled={loading}
-                                />
-                                {error && (
-                                    <Typography color="error" variant="body2">
-                                        {error}
-                                    </Typography>
-                                )}
-                            </Stack>
-                        </Box>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={handleClose} disabled={loading}>
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            variant="contained"
-                            disabled={loading || !deviceId || !name}
-                        >
-                            {loading ? (
-                                <CircularProgress size={20} color="inherit" />
-                            ) : (
-                                'Add device'
+                    <Box sx={{ p: 3 }}>
+                        <Typography variant="subtitle1" fontWeight={600} mb={2}>
+                            Add new device
+                        </Typography>
+
+                        <Stack spacing={2.5}>
+                            <TextField
+                                label="Device ID"
+                                placeholder="Check the ID on device box"
+                                fullWidth
+                                size="small"
+                                type="text"
+                                inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                                value={deviceId}
+                                onChange={(e) => setDeviceId(e.target.value.replace(/\D/g, ''))}
+                                disabled={loading}
+                                required
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        bgcolor: '#FFFFFF',
+                                        '& fieldset': { borderColor: '#E5E7EB' },
+                                        '&:hover fieldset': { borderColor: '#9CA3AF' },
+                                    },
+                                    '& .MuiInputBase-input': { color: '#111827' },
+                                }}
+                            />
+                            <TextField
+                                label="Device name"
+                                placeholder="e.g. Living Room Sensor"
+                                fullWidth
+                                size="small"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                disabled={loading}
+                                required
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        bgcolor: '#FFFFFF',
+                                        '& fieldset': { borderColor: '#E5E7EB' },
+                                        '&:hover fieldset': { borderColor: '#9CA3AF' },
+                                    },
+                                    '& .MuiInputBase-input': { color: '#111827' },
+                                }}
+                            />
+                            <TextField
+                                label="Location"
+                                placeholder="e.g. Kitchen, Bedroom, Hall"
+                                fullWidth
+                                size="small"
+                                value={location}
+                                onChange={(e) => setLocation(e.target.value)}
+                                disabled={loading}
+                                sx={{
+                                    '& .MuiOutlinedInput-root': {
+                                        bgcolor: '#FFFFFF',
+                                        '& fieldset': { borderColor: '#E5E7EB' },
+                                        '&:hover fieldset': { borderColor: '#9CA3AF' },
+                                    },
+                                    '& .MuiInputBase-input': { color: '#111827' },
+                                }}
+                            />
+                            {error && (
+                                <Typography color="error" variant="body2">
+                                    {error}
+                                </Typography>
                             )}
-                        </Button>
-                    </DialogActions>
+                        </Stack>
+
+                        <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
+                            <Button
+                                variant="outlined"
+                                onClick={handleClose}
+                                disabled={loading}
+                                sx={{
+                                    boxShadow: 'none',
+                                    borderColor: '#10B981',
+                                    color: '#10B981',
+                                    '&:hover': {
+                                        boxShadow: 'none',
+                                        bgcolor: '#10B981',
+                                        color: '#FFFFFF',
+                                        borderColor: '#10B981',
+                                    },
+                                }}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                disabled={loading || !deviceId || !name}
+                                sx={{
+                                    boxShadow: 'none',
+                                    bgcolor: '#10B981',
+                                    color: '#FFFFFF',
+                                    border: '2px solid #10B981',
+                                    '&:hover': {
+                                        boxShadow: 'none',
+                                        bgcolor: 'transparent',
+                                        color: '#10B981',
+                                        borderColor: '#10B981',
+                                    },
+                                    '&.Mui-disabled': {
+                                        boxShadow: 'none',
+                                        bgcolor: '#9CA3AF',
+                                        color: '#FFFFFF',
+                                        borderColor: '#9CA3AF',
+                                    },
+                                }}
+                            >
+                                {loading ? (
+                                    <CircularProgress size={20} color="inherit" />
+                                ) : (
+                                    'Add device'
+                                )}
+                            </Button>
+                        </Box>
+                    </Box>
                 </form>
             </Dialog>
 

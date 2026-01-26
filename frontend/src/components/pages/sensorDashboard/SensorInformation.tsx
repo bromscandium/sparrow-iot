@@ -1,6 +1,7 @@
 import { Box, Card, CardContent, Typography, Chip } from '@mui/material';
 import type { SensorRead } from '@/interfaces';
 import { LabelValue } from '@/components/ui';
+import { getSensorStatusColor, statusColors } from '@/constants';
 
 interface SensorInformationProps {
     sensor: SensorRead;
@@ -9,6 +10,7 @@ interface SensorInformationProps {
 
 export const SensorInformation = ({ sensor, isDeviceOnline }: SensorInformationProps) => {
     const status = isDeviceOnline ? sensor.status : 'offline';
+    const chipColor = isDeviceOnline ? getSensorStatusColor(sensor.status).color : statusColors.offline.color;
 
     return (
         <Card sx={{ height: '50%' }}>
@@ -24,7 +26,12 @@ export const SensorInformation = ({ sensor, isDeviceOnline }: SensorInformationP
                             <Chip
                                 label={status}
                                 size="small"
-                                className={`status-chip-${status}`}
+                                sx={{
+                                    bgcolor: chipColor,
+                                    color: '#FFFFFF',
+                                    textTransform: 'uppercase',
+                                    fontWeight: 600,
+                                }}
                             />
                         }
                     />

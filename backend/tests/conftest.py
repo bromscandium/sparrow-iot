@@ -61,10 +61,9 @@ async def test_device2(test_user2) -> Device:
 async def test_sensor(test_device) -> Sensor:
     sensor = await Sensor.create(
         device=test_device,
+        name="Temperature",
         type="temperature",
         unit="°C",
-        min_value=-10.0,
-        max_value=50.0,
     )
     return sensor
 
@@ -73,10 +72,9 @@ async def test_sensor(test_device) -> Sensor:
 async def test_sensor_humidity(test_device) -> Sensor:
     sensor = await Sensor.create(
         device=test_device,
+        name="Humidity",
         type="humidity",
         unit="%",
-        min_value=0.0,
-        max_value=100.0,
     )
     return sensor
 

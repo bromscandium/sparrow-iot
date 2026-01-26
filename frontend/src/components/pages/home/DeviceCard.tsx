@@ -29,8 +29,7 @@ export const DeviceCard = memo(function DeviceCard({ device }: DeviceCardProps) 
         borderColor: 'divider',
         transition: 'all 0.2s',
         '&:hover': {
-          boxShadow: 2,
-          transform: 'translateY(-2px)',
+          bgcolor: '#F3F4F6',
         },
       }}
     >

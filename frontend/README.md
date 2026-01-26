@@ -108,7 +108,7 @@ src/
 |-------|-------------|
 | `/auth/login` | Login |
 | `/auth/register` | Register |
-| `/devices` | Device list |
+| `/` | Device list |
 | `/devices/[id]` | Device dashboard |
 | `/devices/[id]/settings` | Device settings |
 | `/admin` | Admin dashboard |

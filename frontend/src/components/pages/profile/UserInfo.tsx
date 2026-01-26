@@ -5,7 +5,6 @@ import {
     CardContent,
     Avatar,
     Typography,
-    Chip,
     Button,
     TextField,
     Stack
@@ -47,22 +46,20 @@ export const UserInfo = ({ name, email, createdAt, onUpdate }: UserInfoProps) =>
             <Card>
                 <CardContent>
                     <Stack spacing={3}>
-                        <Box display="flex" justifyContent="space-between" alignItems="center">
-                            <Box>
-                                <Typography variant="h6" mb={0.5}>Edit Profile</Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    Update your account information
-                                </Typography>
-                            </Box>
-                            <Chip label="EDITING" size="small" color="primary" />
+                        <Box>
+                            <Typography variant="h6" mb={0.5}>Edit Profile</Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Update your account information
+                            </Typography>
                         </Box>
 
-                        <Box display="flex" flexDirection="column" alignItems="center" gap={2}>
+                        <Box display="flex" alignItems="flex-start" gap={3}>
                             <Box
                                 sx={{
                                     position: 'relative',
-                                    width: 100,
-                                    height: 100,
+                                    width: 88,
+                                    height: 88,
+                                    flexShrink: 0,
                                     borderRadius: '50%',
                                     overflow: 'hidden',
                                     cursor: 'pointer',
@@ -106,25 +103,22 @@ export const UserInfo = ({ name, email, createdAt, onUpdate }: UserInfoProps) =>
                                     onChange={handleAvatarChange}
                                 />
                             </Box>
-                            <Typography variant="caption" color="text.secondary">
-                                Click to change avatar
-                            </Typography>
-                        </Box>
 
-                        <Box display="flex" gap={2} flexDirection={{ xs: 'column', sm: 'row' }}>
-                            <TextField
-                                fullWidth
-                                label="Name"
-                                value={formData.name}
-                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            />
-                            <TextField
-                                fullWidth
-                                label="Email"
-                                type="email"
-                                value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            />
+                            <Stack spacing={2} flex={1}>
+                                <TextField
+                                    fullWidth
+                                    label="Name"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                />
+                                <TextField
+                                    fullWidth
+                                    label="Email"
+                                    type="email"
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                />
+                            </Stack>
                         </Box>
 
                         <Box display="flex" gap={2} justifyContent="flex-end">
@@ -140,29 +134,21 @@ export const UserInfo = ({ name, email, createdAt, onUpdate }: UserInfoProps) =>
     return (
         <Card>
             <CardContent>
-                <Box display="flex" alignItems="center" gap={3}>
-                    <UserAvatar name={name} size="lg" showBorder />
-                    <Box flex={1}>
-                        <Box display="flex" alignItems="center" gap={2} mb={0.5}>
-                            <Typography variant="h6">{name}</Typography>
-                            <Chip
-                                label="active"
-                                size="small"
-                                sx={{
-                                    backgroundColor: '#D1FAE5',
-                                    color: '#065F46',
-                                    fontWeight: 700,
-                                    fontSize: 11,
-                                }}
-                            />
+                <Stack spacing={3}>
+                    <Box display="flex" alignItems="center" gap={3}>
+                        <UserAvatar name={name} size="lg" showBorder />
+                        <Box flex={1}>
+                            <Typography variant="h5" fontWeight={600} mb={0.5}>{name}</Typography>
+                            <Typography variant="body1" color="text.secondary" mb={0.5}>{email}</Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Registered: {new Date(createdAt).toLocaleDateString()}
+                            </Typography>
                         </Box>
-                        <Typography variant="body2" color="text.secondary">{email}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                            Registered: {new Date(createdAt).toLocaleDateString()}
-                        </Typography>
                     </Box>
-                    <Button variant="outlined" onClick={() => setIsEditing(true)}>Edit</Button>
-                </Box>
+                    <Box display="flex" justifyContent="flex-end">
+                        <Button variant="outlined" onClick={() => setIsEditing(true)}>Edit</Button>
+                    </Box>
+                </Stack>
             </CardContent>
         </Card>
     );

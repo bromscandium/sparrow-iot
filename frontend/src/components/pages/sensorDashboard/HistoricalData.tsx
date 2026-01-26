@@ -1,7 +1,7 @@
+import {useMemo} from 'react';
 import {Box, Typography} from '@mui/material';
 import type {SensorRead, SensorReading} from '@/interfaces';
 import {
-  StatGrid,
   TimeRangeToggle,
   TIME_RANGE_OPTIONS,
 } from '@/components/ui';
@@ -9,8 +9,8 @@ import {
   ChartErrorBoundary,
   SensorLineChart,
 } from '@/components/common'
-import {getTrendColor, type TimeRange, type ChartStats, type HoveredPointData} from '@/helpers';
-import {GridItem} from "@/components/ui/GridMapper";
+import {type TimeRange, type ChartStats, type HoveredPointData} from '@/helpers';
+import {getSensorStatusColor} from '@/constants';
 
 interface HistoricalDataProps {
   sensor: SensorRead;
@@ -23,8 +23,6 @@ interface HistoricalDataProps {
   onChartMouseLeave: () => void;
 }
 
-const DEFAULT_COLOR = '#3B82F6';
-
 export const HistoricalData = ({
                                  sensor,
                                  timeRange,
@@ -35,16 +33,27 @@ export const HistoricalData = ({
                                  onChartMouseMove,
                                  onChartMouseLeave,
                                }: HistoricalDataProps) => {
-  const statsItems: GridItem[] = [
-    {label: 'Average', value: `${stats.avg} ${sensor.unit}`},
-    {label: 'Minimum', value: `${stats.min} ${sensor.unit}`},
-    {label: 'Maximum', value: `${stats.max} ${sensor.unit}`},
-    {
-      label: 'Trend',
-      value: `${parseFloat(stats.trend) > 0 ? '+' : ''}${stats.trend}%`,
-      valueSx: {color: getTrendColor(parseFloat(stats.trend))},
-    },
+  const statusColor = getSensorStatusColor(sensor.status).color;
+
+  const formatValue = (value: number) => {
+    if (sensor.type === 'humidity') return Math.round(value);
+    return value;
+  };
+
+  const statsItems = [
+    {label: 'Average', value: `${formatValue(stats.avg)} ${sensor.unit}`},
+    {label: 'Minimum', value: `${formatValue(stats.min)} ${sensor.unit}`},
+    {label: 'Maximum', value: `${formatValue(stats.max)} ${sensor.unit}`},
   ];
+
+  const { minValue, maxValue } = useMemo(() => {
+    if (chartData.length === 0) return { minValue: 0, maxValue: 100 };
+    const values = chartData.map(d => d.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const padding = (max - min) * 0.1 || 10;
+    return { minValue: min - padding, maxValue: max + padding };
+  }, [chartData]);
 
   return (
     <>
@@ -54,21 +63,38 @@ export const HistoricalData = ({
           value={timeRange}
           options={TIME_RANGE_OPTIONS}
           onChange={onTimeRangeChange}
+          activeColor={statusColor}
         />
       </Box>
 
-      <Box mb={1.5}>
-        <StatGrid items={statsItems} columns={4} className="tech-spec-box"/>
+      <Box mb={1.5} display="flex" gap={2} width="100%">
+        {statsItems.map((item) => (
+          <Box
+            key={item.label}
+            flex={1}
+            sx={{
+              p: 1.5,
+              borderRadius: 2,
+              backgroundColor: statusColor,
+              color: '#FFFFFF',
+            }}
+          >
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)' }}>
+              {item.label}
+            </Typography>
+            <Typography variant="h6" sx={{ color: '#FFFFFF' }}>{item.value}</Typography>
+          </Box>
+        ))}
       </Box>
 
       <ChartErrorBoundary>
         <SensorLineChart
           data={chartData}
-          color={DEFAULT_COLOR}
+          color={statusColor}
           sensorId={sensor.id}
           unit={sensor.unit}
-          minValue={sensor.min_value ?? 0}
-          maxValue={sensor.max_value ?? 100}
+          minValue={minValue}
+          maxValue={maxValue}
           hoveredPoint={hoveredPoint}
           onMouseMove={onChartMouseMove}
           onMouseLeave={onChartMouseLeave}

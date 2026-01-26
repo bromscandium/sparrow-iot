@@ -89,7 +89,13 @@ export const UserContent = ({ onNavigate }: UserContentProps) => {
                                 transition: 'padding-right 0.2s ease-in-out',
                             }}
                         >
-                            <ListItemText primary={device.name} />
+                            <ListItemText
+                                primary={device.name}
+                                secondary={`Location: ${device.location || 'Unknown'}`}
+                                secondaryTypographyProps={{
+                                    sx: { fontSize: 11, opacity: 0.7 }
+                                }}
+                            />
                             <Chip
                                 label={device.is_online ? 'ON' : 'OFF'}
                                 size="small"
@@ -128,7 +134,17 @@ export const UserContent = ({ onNavigate }: UserContentProps) => {
                 variant="contained"
                 fullWidth
                 startIcon={<AddCircleOutlineIcon />}
-                sx={{ mt: 1.5 }}
+                sx={{
+                    mt: 1.5,
+                    bgcolor: '#10B981',
+                    color: '#FFFFFF',
+                    border: '2px solid #10B981',
+                    '&:hover': {
+                        bgcolor: 'transparent',
+                        color: '#10B981',
+                        border: '2px solid #10B981',
+                    },
+                }}
                 onClick={() => setDeviceFormOpen(true)}
             >
                 Add device

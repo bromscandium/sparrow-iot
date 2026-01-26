@@ -4,12 +4,11 @@ import {
     Box,
     List,
     ListItemButton,
-    ListItemIcon,
     ListItemText,
+    Typography,
+    Stack,
 } from '@mui/material';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import PeopleIcon from '@mui/icons-material/People';
-import DevicesIcon from '@mui/icons-material/Devices';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import { useRouter, usePathname } from 'next/navigation';
 import { Routes } from '@/constants';
 
@@ -18,9 +17,9 @@ interface AdminContentProps {
 }
 
 const adminMenuItems = [
-    { label: 'Dashboard', href: Routes.Admin.Home.href, icon: DashboardIcon },
-    { label: 'Users', href: Routes.Admin.Users.href, icon: PeopleIcon },
-    { label: 'Devices', href: Routes.Admin.Devices.href, icon: DevicesIcon },
+    { label: 'Dashboard', href: Routes.Admin.Home.href },
+    { label: 'Users', href: Routes.Admin.Users.href },
+    { label: 'Devices', href: Routes.Admin.Devices.href },
 ];
 
 export const AdminContent = ({ onNavigate }: AdminContentProps) => {
@@ -34,6 +33,21 @@ export const AdminContent = ({ onNavigate }: AdminContentProps) => {
 
     return (
         <Box sx={{ flex: 1, overflowY: 'auto', p: 2 }}>
+            <Stack
+                direction="row"
+                alignItems="center"
+                spacing={1}
+                sx={{ px: 2, py: 1.5, mb: 0.5 }}
+            >
+                <AdminPanelSettingsIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+                <Typography
+                    className="sidebar-section-title"
+                    sx={{ fontSize: 13, fontWeight: 600 }}
+                >
+                    Admin Panel
+                </Typography>
+            </Stack>
+
             <List sx={{ pt: 0 }}>
                 {adminMenuItems.map((item) => {
                     const isActive = pathname === item.href ||
@@ -43,20 +57,7 @@ export const AdminContent = ({ onNavigate }: AdminContentProps) => {
                             key={item.href}
                             selected={isActive}
                             onClick={() => handleNavigate(item.href)}
-                            sx={{
-                                borderRadius: 1,
-                                mb: 0.5,
-                                '&.Mui-selected': {
-                                    bgcolor: 'primary.main',
-                                    color: 'primary.contrastText',
-                                    '&:hover': { bgcolor: 'primary.dark' },
-                                    '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
-                                },
-                            }}
                         >
-                            <ListItemIcon sx={{ minWidth: 40 }}>
-                                <item.icon fontSize="small" />
-                            </ListItemIcon>
                             <ListItemText primary={item.label} />
                         </ListItemButton>
                     );

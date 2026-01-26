@@ -63,7 +63,14 @@ backend/
 │   └── state.py             # Global state
 └── tests/
     ├── conftest.py          # Test fixtures
-    └── test_sensors.py      # Sensor tests
+    ├── factories.py         # Test factories
+    ├── test_auth.py         # Auth tests
+    ├── test_devices.py      # Device tests
+    ├── test_mqtt.py         # MQTT tests
+    ├── test_notifications.py # Notification tests
+    ├── test_readings.py     # Readings tests
+    ├── test_sensors.py      # Sensor tests
+    └── test_users.py        # User tests
 ```
 
 ## Environment Variables

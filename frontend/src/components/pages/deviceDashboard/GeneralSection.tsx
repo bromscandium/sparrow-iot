@@ -1,14 +1,20 @@
 import { Box, Card, Typography, Chip } from '@mui/material';
 import type { SensorRead } from '@/interfaces';
 import { getDeviceStatusMessage } from '@/helpers';
+import { statusColors } from '@/constants';
 
 interface GeneralSectionProps {
+    deviceName: string;
     sensors: SensorRead[];
     isConnected: boolean;
 }
 
-export const GeneralSection = ({ sensors, isConnected }: GeneralSectionProps)=> {
-    const status = getDeviceStatusMessage(isConnected, sensors);
+export const GeneralSection = ({ deviceName, sensors, isConnected }: GeneralSectionProps)=> {
+    const status = getDeviceStatusMessage(isConnected, sensors, deviceName);
+
+    const chipStyles = isConnected
+        ? { bgcolor: status.color, color: '#FFFFFF' }
+        : { bgcolor: statusColors.inactive.color, color: '#FFFFFF' };
 
     return (
         <Card
@@ -29,14 +35,11 @@ export const GeneralSection = ({ sensors, isConnected }: GeneralSectionProps)=> 
                 </Box>
                 <Chip
                     label={isConnected ? 'Online' : 'Offline'}
-                    color={isConnected ? 'success' : 'error'}
                     sx={{
                         height: 32,
                         fontSize: 14,
                         fontWeight: 600,
-                        '& .MuiChip-icon': {
-                            fontSize: 18,
-                        }
+                        ...chipStyles,
                     }}
                 />
             </Box>

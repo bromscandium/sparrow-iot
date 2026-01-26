@@ -12,7 +12,6 @@ import {
     ListItem,
     ListItemText,
     CircularProgress,
-    Button,
     Stack,
     Chip,
 } from '@mui/material';
@@ -21,6 +20,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import { notificationApi } from '@/api/notifications';
 import { NotificationRead } from '@/interfaces';
+import { sidebarColors } from '@/constants';
 
 type NotificationsModalProps = {
     open: boolean;
@@ -69,102 +69,108 @@ export function NotificationsModal({ open, onClose }: NotificationsModalProps) {
         }
     };
 
-    const handleMarkAllRead = async () => {
-        const unreadNotifications = notifications.filter((n) => !n.is_read);
-        for (const notification of unreadNotifications) {
-            await handleMarkAsRead(notification.id);
-        }
-    };
-
     const unreadCount = notifications.filter((n) => !n.is_read).length;
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle>
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="sm"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    bgcolor: sidebarColors.background,
+                    color: sidebarColors.text,
+                    height: 500,
+                    maxHeight: '80vh',
+                },
+            }}
+        >
+            <DialogTitle sx={{ bgcolor: sidebarColors.background, borderBottom: `1px solid ${sidebarColors.divider}`, pb: 2, flexShrink: 0 }}>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                     <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography variant="h6" fontWeight={600}>
+                        <Typography variant="h6" fontWeight={600} color={sidebarColors.text}>
                             Notifications
                         </Typography>
                         {unreadCount > 0 && (
                             <Chip
                                 label={`${unreadCount} unread`}
                                 size="small"
-                                color="primary"
+                                sx={{
+                                    bgcolor: sidebarColors.paper,
+                                    color: sidebarColors.text,
+                                }}
                             />
                         )}
                     </Stack>
-                    <IconButton onClick={onClose} size="small">
+                    <IconButton onClick={onClose} size="small" sx={{ color: sidebarColors.text }}>
                         <CloseIcon />
                     </IconButton>
                 </Box>
             </DialogTitle>
-            <DialogContent dividers>
+            <DialogContent sx={{ bgcolor: sidebarColors.background, pt: 2, overflow: 'auto', flex: 1 }}>
                 {loading ? (
                     <Box display="flex" justifyContent="center" py={4}>
-                        <CircularProgress />
+                        <CircularProgress sx={{ color: sidebarColors.text }} />
                     </Box>
                 ) : notifications.length === 0 ? (
-                    <Box py={4} textAlign="center">
-                        <Typography color="text.secondary">
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            height: '100%',
+                        }}
+                    >
+                        <Typography color={sidebarColors.textSecondary}>
                             No notifications yet.
                         </Typography>
                     </Box>
                 ) : (
-                    <>
-                        {unreadCount > 0 && (
-                            <Box mb={2}>
-                                <Button
-                                    size="small"
-                                    startIcon={<DoneAllIcon />}
-                                    onClick={handleMarkAllRead}
-                                >
-                                    Mark all as read
-                                </Button>
-                            </Box>
-                        )}
-                        <List disablePadding>
-                            {notifications.map((notification) => (
-                                <ListItem
-                                    key={notification.id}
-                                    sx={{
-                                        bgcolor: notification.is_read ? 'transparent' : 'action.hover',
-                                        borderRadius: 1,
-                                        mb: 1,
-                                    }}
-                                    secondaryAction={
-                                        <Stack direction="row" spacing={0.5}>
-                                            {!notification.is_read && (
-                                                <IconButton
-                                                    size="small"
-                                                    onClick={() => handleMarkAsRead(notification.id)}
-                                                    title="Mark as read"
-                                                >
-                                                    <DoneAllIcon fontSize="small" />
-                                                </IconButton>
-                                            )}
+                    <List disablePadding>
+                        {notifications.map((notification, index) => (
+                            <ListItem
+                                key={notification.id}
+                                sx={{
+                                    py: 1,
+                                }}
+                                secondaryAction={
+                                    <Stack direction="row" spacing={0.5}>
+                                        {!notification.is_read && (
                                             <IconButton
                                                 size="small"
-                                                onClick={() => handleDelete(notification.id)}
-                                                title="Delete"
-                                                color="error"
+                                                onClick={() => handleMarkAsRead(notification.id)}
+                                                title="Mark as read"
+                                                sx={{ color: sidebarColors.text }}
                                             >
-                                                <DeleteIcon fontSize="small" />
+                                                <DoneAllIcon fontSize="small" />
                                             </IconButton>
-                                        </Stack>
-                                    }
-                                >
-                                    <ListItemText
-                                        primary={notification.message}
-                                        secondary={new Date(notification.created_at).toLocaleString()}
-                                        primaryTypographyProps={{
-                                            fontWeight: notification.is_read ? 400 : 600,
-                                        }}
-                                    />
-                                </ListItem>
-                            ))}
-                        </List>
-                    </>
+                                        )}
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handleDelete(notification.id)}
+                                            title="Delete"
+                                            sx={{ color: '#EF4444' }}
+                                        >
+                                            <DeleteIcon fontSize="small" />
+                                        </IconButton>
+                                    </Stack>
+                                }
+                            >
+                                <ListItemText
+                                    primary={notification.message}
+                                    secondary={new Date(notification.created_at).toLocaleString()}
+                                    primaryTypographyProps={{
+                                        fontWeight: notification.is_read ? 400 : 600,
+                                        color: notification.is_read ? sidebarColors.textSecondary : sidebarColors.text,
+                                    }}
+                                    secondaryTypographyProps={{
+                                        color: sidebarColors.textSecondary,
+                                    }}
+                                />
+                            </ListItem>
+                        ))}
+                    </List>
                 )}
             </DialogContent>
         </Dialog>
