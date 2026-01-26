@@ -1,0 +1,36 @@
+<section class="card">
+    <p>
+        Введите параметры Wi-Fi и MQTT. После сохранения устройство попытается
+        подключиться к сети. Статус подключения будет отображаться в баннере наверху страницы.
+    </p>
+
+    <form method="POST">
+        <h3>Wi-Fi</h3>
+
+        <label>
+            SSID
+            <input name="wifi_ssid" value="{{wifi_ssid}}" placeholder="MyWiFi">
+        </label>
+
+        <label>
+            Password
+            <input type="password" name="wifi_password" value="{{wifi_password}}">
+        </label>
+
+        <h3>MQTT</h3>
+
+        <label>
+            Server
+            <input name="mqtt_server" value="{{mqtt_server}}" placeholder="mqtt.example.com">
+        </label>
+
+        <label>
+            Topic
+            <input name="mqtt_topic" value="{{mqtt_topic}}" placeholder="sensors/caprive">
+        </label>
+
+        <button type="submit" class="contrast" style="margin-top:1rem;">
+            Сохранить настройки
+        </button>
+    </form>
+</section>

@@ -1,0 +1,10 @@
+{
+  "mqtt_cert": null,
+  "mqtt_password": "HOWTOmakeTS",
+  "mqtt_ssl": false,
+  "mqtt_server": "84.32.231.136",
+  "wifi_password": "185832.Kra.M",
+  "mqtt_user": "mqttuser",
+  "wifi_ssid": "w-kmt32",
+  "mqtt_port": 1883
+}

@@ -1,0 +1,59 @@
+<article>
+    <h1>Device Setup</h1>
+    <p>Configure Wi-Fi credentials and MQTT server settings.</p>
+
+    <form method="POST" action="/api/setup"
+          enctype="application/x-www-form-urlencoded">
+        <fieldset>
+            <legend>WiFi Configuration</legend>
+
+            <label for="wifi_ssid">
+                Wi-Fi SSID
+                <input type="text" id="wifi_ssid" name="wifi_ssid" value="{{ wifi_ssid }}" required/>
+            </label>
+
+            <label for="wifi_password">
+                Wi-Fi Password
+                <input type="password" id="wifi_password" name="wifi_password" value="{{ wifi_password }}" required/>
+            </label>
+        </fieldset>
+
+        <fieldset>
+            <legend>MQTT Configuration</legend>
+
+            <label for="mqtt_server">
+                MQTT Server
+                <input type="text" id="mqtt_server" name="mqtt_server" value="{{ mqtt_server }}" required/>
+            </label>
+
+            <label for="mqtt_port">
+                MQTT Port
+                <input type="number" id="mqtt_port" name="mqtt_port" value="{{ mqtt_port }}" min="1" max="65535"
+                       required/>
+            </label>
+
+            <label for="mqtt_user">
+                MQTT Username
+                <input type="text" id="mqtt_user" name="mqtt_user" value="{{ mqtt_user }}" required/>
+            </label>
+
+            <label for="mqtt_password">
+                MQTT Password
+                <input type="password" id="mqtt_password" name="mqtt_password" value="{{ mqtt_password }}" required/>
+            </label>
+
+            <label for="mqtt_ssl" style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="checkbox" id="mqtt_ssl" name="mqtt_ssl" {{ mqtt_ssl_checked }}/>
+                Use SSL/TLS
+            </label>
+
+            <label for="mqtt_cert">
+                Certificate Path (optional)
+                <input type="text" id="mqtt_cert" name="mqtt_cert" value="{{ mqtt_cert }}"/>
+                <small>Leave empty if not using custom certificate</small>
+            </label>
+        </fieldset>
+
+        <button type="submit">Save Configuration</button>
+    </form>
+</article>
