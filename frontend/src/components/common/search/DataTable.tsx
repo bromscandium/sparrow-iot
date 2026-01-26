@@ -50,7 +50,7 @@ export function DataTable<T>({
                     <TableBody>
                         {data.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={columns.length} align="center">
+                                <TableCell colSpan={columns.length} align="center" sx={{ border: 'none' }}>
                                     <Typography color="text.secondary" py={3}>
                                         {searchQuery ? `No results matching "${searchQuery}".` : emptyMessage}
                                     </Typography>
@@ -60,7 +60,7 @@ export function DataTable<T>({
                             data.map((item) => (
                                 <TableRow key={keyExtractor(item)} hover>
                                     {columns.map((column) => (
-                                        <TableCell key={column.id} align={column.align || 'left'}>
+                                        <TableCell key={column.id} align={column.align || 'left'} sx={{ border: 'none' }}>
                                             {column.render(item)}
                                         </TableCell>
                                     ))}

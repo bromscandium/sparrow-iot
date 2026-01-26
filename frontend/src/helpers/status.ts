@@ -11,12 +11,14 @@ export interface StatusMessage {
 
 export const getDeviceStatusMessage = (
     isConnected: boolean,
-    sensors: SensorRead[]
+    sensors: SensorRead[],
+    deviceName?: string
 ): StatusMessage => {
+    const name = deviceName || 'Device';
     if (!isConnected) {
         return {
-            title: 'Device Not Connected',
-            subtitle: 'YOUR ARDUINO IS NOT CONNECTED',
+            title: `${name} Not Connected`,
+            subtitle: 'Unable to establish connection with your device',
             icon: 'error_outline',
             color: statusColors.offline.color,
             bgColor: statusColors.offline.bg,

@@ -84,24 +84,21 @@ export default function AdminDeviceDetailPage() {
                 sensor.current_value !== null ? `${sensor.current_value} ${sensor.unit}` : '—',
         },
         {
-            id: 'minMax',
-            label: 'Min / Max',
-            render: (sensor) => `${sensor.min_value ?? '—'} / ${sensor.max_value ?? '—'}`,
-        },
-        {
             id: 'status',
             label: 'Status',
             render: (sensor) => (
                 <Chip
-                    label={sensor.status}
+                    label={sensor.status.toUpperCase()}
                     size="small"
-                    color={
-                        sensor.status === 'normal'
-                            ? 'success'
+                    sx={{
+                        bgcolor: sensor.status === 'good'
+                            ? '#10B981'
                             : sensor.status === 'warning'
-                            ? 'warning'
-                            : 'error'
-                    }
+                            ? '#3B82F6'
+                            : '#EF4444',
+                        color: '#FFFFFF',
+                        fontWeight: 600,
+                    }}
                 />
             ),
         },
@@ -113,6 +110,7 @@ export default function AdminDeviceDetailPage() {
                     label={sensor.enabled ? 'Yes' : 'No'}
                     size="small"
                     color={sensor.enabled ? 'success' : 'default'}
+                    sx={sensor.enabled ? { color: '#FFFFFF' } : undefined}
                 />
             ),
         },
@@ -192,6 +190,7 @@ export default function AdminDeviceDetailPage() {
 
                     <Grid container spacing={3}>
                         {[
+                            { label: 'Location', value: device.location || 'Unknown' },
                             { label: 'Alerts Enabled', value: device.alerts_enabled ? 'Yes' : 'No' },
                             { label: 'Email Notifications', value: device.email_notifications ? 'Yes' : 'No' },
                             { label: 'Offline Timeout', value: `${device.offline_timeout}s` },

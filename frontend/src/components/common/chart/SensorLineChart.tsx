@@ -61,7 +61,7 @@ export const SensorLineChart = memo(({
                 x2={CHART_WIDTH}
                 y2={CHART_PADDING_TOP + i * 50}
                 stroke="#E5E7EB"
-                strokeWidth="1"
+                strokeWidth="3"
                 strokeDasharray="4"
             />
         )), []);
@@ -111,6 +111,7 @@ export const SensorLineChart = memo(({
                     d={areaPath}
                     fill={`url(#chartGradient-${sensorId})`}
                     stroke="none"
+                    style={{ transition: 'd 0.3s ease-out' }}
                 />
 
                 <path
@@ -118,40 +119,30 @@ export const SensorLineChart = memo(({
                     fill="none"
                     stroke={color}
                     strokeWidth="3"
+                    style={{ transition: 'd 0.3s ease-out' }}
                 />
 
-                {hoveredPoint && (
-                    <>
-                        <line
-                            x1={hoveredPoint.x}
-                            y1={CHART_PADDING_TOP}
-                            x2={hoveredPoint.x}
-                            y2={CHART_HEIGHT}
-                            stroke={color}
-                            strokeWidth="2"
-                            strokeDasharray="4"
-                            opacity="0.5"
-                        />
-                        <circle
-                            cx={hoveredPoint.x}
-                            cy={hoveredPoint.y}
-                            r="6"
-                            fill={color}
-                            stroke="#FFFFFF"
-                            strokeWidth="3"
-                        />
-                    </>
+                {hoveredPoint && Number.isFinite(hoveredPoint.x) && Number.isFinite(hoveredPoint.y) && (
+                    <circle
+                        cx={hoveredPoint.x}
+                        cy={hoveredPoint.y}
+                        r="6"
+                        fill={color}
+                        stroke="#FFFFFF"
+                        strokeWidth="3"
+                        style={{ transition: 'cx 0.05s ease-out, cy 0.05s ease-out' }}
+                    />
                 )}
             </svg>
 
-            {hoveredPoint && (
+            {hoveredPoint && Number.isFinite(hoveredPoint.x) && Number.isFinite(hoveredPoint.y) && (
                 <Box
                     sx={{
                         position: 'absolute',
                         left: `${(hoveredPoint.x / CHART_WIDTH) * 100}%`,
                         top: `${(hoveredPoint.y / CHART_HEIGHT) * 100}%`,
                         transform: 'translate(-50%, -120%)',
-                        backgroundColor: '#1F2937',
+                        backgroundColor: color,
                         color: '#FFFFFF',
                         padding: '8px 12px',
                         borderRadius: 2,
@@ -159,15 +150,16 @@ export const SensorLineChart = memo(({
                         pointerEvents: 'none',
                         whiteSpace: 'nowrap',
                         zIndex: 10,
+                        transition: 'left 0.05s ease-out, top 0.05s ease-out',
                     }}
                 >
                     <Typography
                         variant="caption"
-                        sx={{ fontWeight: 700, display: 'block', color }}
+                        sx={{ fontWeight: 700, display: 'block', color: '#FFFFFF' }}
                     >
                         {hoveredPoint.value} {unit}
                     </Typography>
-                    <Typography variant="caption" sx={{ fontSize: 10, opacity: 0.8 }}>
+                    <Typography variant="caption" sx={{ fontSize: 10, opacity: 0.8, color: '#FFFFFF' }}>
                         {hoveredPoint.time}
                     </Typography>
                 </Box>

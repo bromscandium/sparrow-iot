@@ -6,13 +6,13 @@ class Sensor(models.Model):
     device = fields.ForeignKeyField(
         "models.Device", related_name="sensors", on_delete=fields.CASCADE
     )
+
     name = fields.CharField(max_length=100, default="")
     type = fields.CharField(max_length=50, default="unknown")
     unit = fields.CharField(max_length=20, default="")
+
     current_value = fields.FloatField(null=True)
-    min_value = fields.FloatField(null=True)
-    max_value = fields.FloatField(null=True)
-    status = fields.CharField(max_length=20, default="normal")
+    status = fields.CharField(max_length=20, default="good")
     enabled = fields.BooleanField(default=True)
     last_updated = fields.DatetimeField(null=True)
 

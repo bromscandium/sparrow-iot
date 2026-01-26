@@ -58,6 +58,18 @@ export default function SensorPage() {
         return device?.sensors.find((s) => s.id === sensorId) ?? null;
     }, [device, sensorId]);
 
+    const chartData = useMemo(() => filterChartData(readings, timeRange), [readings, timeRange]);
+    const stats = useMemo(() => calculateChartStats(chartData), [chartData]);
+
+    const { minValue, maxValue } = useMemo(() => {
+        if (chartData.length === 0) return { minValue: 0, maxValue: 100 };
+        const values = chartData.map(d => d.value);
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const padding = (max - min) * 0.1 || 10;
+        return { minValue: min - padding, maxValue: max + padding };
+    }, [chartData]);
+
     const loading = deviceLoading || readingsLoading;
     const error = deviceError || readingsError;
 
@@ -92,10 +104,6 @@ export default function SensorPage() {
         );
     }
 
-    const lastReading = readings.length > 0 ? readings[readings.length - 1] : null;
-    const chartData = useMemo(() => filterChartData(readings, timeRange), [readings, timeRange]);
-    const stats = useMemo(() => calculateChartStats(chartData), [chartData]);
-
     const handleTimeRangeChange = (_: React.MouseEvent<HTMLElement>, newRange: TimeRange | null) => {
         if (newRange) setTimeRange(newRange);
     };
@@ -105,8 +113,8 @@ export default function SensorPage() {
             calculateHoveredPoint(
                 e,
                 chartData,
-                sensor.min_value ?? 0,
-                sensor.max_value ?? 100,
+                minValue,
+                maxValue,
                 timeRange
             )
         );
@@ -124,9 +132,6 @@ export default function SensorPage() {
         >
             <Box sx={{ flexShrink: 0, width: '100%', px: { xs: 2, sm: 3 } }}>
                 <SensorHeader
-                    sensor={sensor}
-                    isDeviceOnline={device.is_online}
-                    lastReading={lastReading}
                     onBack={() => router.back()}
                 />
             </Box>
@@ -156,7 +161,7 @@ export default function SensorPage() {
                     </Box>
 
                     <Box sx={{ flex: { xs: 1, md: 1 }, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                        <SensorSidebar sensor={sensor} readings={readings} isDeviceOnline={device.is_online} />
+                        <SensorSidebar sensor={sensor} readings={readings} />
                     </Box>
                 </Box>
             </Box>

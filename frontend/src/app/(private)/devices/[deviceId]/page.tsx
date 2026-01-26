@@ -53,7 +53,7 @@ export default function DeviceDashboardPage() {
       <ErrorScreen
         title="Device not found"
         description="We couldn't find this device. It may have been removed or the ID is incorrect."
-        onRetry={() => router.push(Routes.Devices.href)}
+        onRetry={() => router.push(Routes.Home.href)}
       />
     );
   }
@@ -62,13 +62,9 @@ export default function DeviceDashboardPage() {
     <ErrorBoundary>
       <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', p: 4 }}>
         <Container maxWidth="xl">
-          <GeneralSection sensors={device.sensors} isConnected={device.is_online} />
+          <GeneralSection deviceName={device.name} sensors={device.sensors} isConnected={device.is_online} />
 
           <Box mb={3}>
-            <Typography variant="h5" fontWeight="bold" mb={3}>
-              Sensors
-            </Typography>
-
             {device.sensors.length === 0 ? (
               <Alert severity="info">No sensors found for this device.</Alert>
             ) : (

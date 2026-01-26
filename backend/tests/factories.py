@@ -75,7 +75,7 @@ class SensorCreateFactory(ModelFactory):
 
     @classmethod
     def unit(cls) -> str:
-        return "C"
+        return "°C"
 
 
 class SensorUpdateFactory(ModelFactory):

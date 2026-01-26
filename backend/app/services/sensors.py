@@ -3,6 +3,7 @@ from app.models import Sensor, Device, User
 from app.schemas.sensors import SensorCreate, SensorUpdate, SensorRead
 from app.schemas.common import DeletedResponse
 from app.services import devices as device_service
+from app.mqtt.config import get_sensor_config
 
 
 def _to_sensor_read(sensor: Sensor) -> SensorRead:
@@ -12,8 +13,6 @@ def _to_sensor_read(sensor: Sensor) -> SensorRead:
         type=sensor.type,
         unit=sensor.unit,
         current_value=sensor.current_value,
-        min_value=sensor.min_value,
-        max_value=sensor.max_value,
         status=sensor.status,
         enabled=sensor.enabled,
         last_updated=sensor.last_updated,
@@ -33,12 +32,13 @@ async def get_by_type_and_device(sensor_type: str, device: Device) -> Sensor | N
 
 
 async def create(data: SensorCreate, device: Device) -> Sensor:
+    config = get_sensor_config(data.type)
+
     sensor = await Sensor.create(
         device=device,
-        type=data.type,
-        unit=data.unit,
-        min_value=data.min_value,
-        max_value=data.max_value,
+        name=data.name or config["name"],
+        type=data.type or config["type"],
+        unit=data.unit or config["unit"],
     )
     return sensor
 
@@ -98,9 +98,9 @@ async def get_for_user(sensor_id: int, current_user: User) -> SensorRead:
 
 
 async def create_for_device(
-    device_id: int,
-    data: SensorCreate,
-    current_user: User,
+        device_id: int,
+        data: SensorCreate,
+        current_user: User,
 ) -> SensorRead:
     device = await device_service.get_by_id(device_id, current_user)
     if not device:
@@ -111,9 +111,9 @@ async def create_for_device(
 
 
 async def update_for_user(
-    sensor_id: int,
-    data: SensorUpdate,
-    current_user: User,
+        sensor_id: int,
+        data: SensorUpdate,
+        current_user: User,
 ) -> SensorRead:
     await _verify_sensor_ownership(sensor_id, current_user)
 

@@ -37,22 +37,7 @@ export function GeneralSection({
                     value={location}
                     onChange={(e) => onLocationChange(e.target.value)}
                 />
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                    }}
-                >
-                    <Typography variant="body2" color="text.secondary">
-                        Status
-                    </Typography>
-                    <Chip
-                        label={isOnline ? 'Online' : 'Offline'}
-                        size="small"
-                        color={isOnline ? 'success' : 'default'}
-                    />
-                </Box>
+
             </Stack>
         </>
     );

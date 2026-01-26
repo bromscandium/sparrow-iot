@@ -16,8 +16,6 @@ def _to_sensor_read(sensor) -> SensorRead:
         unit=sensor.unit,
         current_value=sensor.current_value,
         status=sensor.status,
-        min_value=sensor.min_value,
-        max_value=sensor.max_value,
         enabled=sensor.enabled,
         last_updated=sensor.last_updated,
     )
@@ -61,11 +59,9 @@ async def create(data: DeviceCreate, owner: User) -> Device:
     if not existing:
         raise HTTPException(status_code=404, detail="Device not found. Make sure the device is powered on and connected.")
 
-    # Check if already claimed by another user
     if existing.owner.email != "system@local":
         raise HTTPException(status_code=400, detail="Device already claimed by another user")
 
-    # Claim the device - transfer ownership from system to user
     existing.owner = owner
     existing.name = data.name
     existing.location = data.location

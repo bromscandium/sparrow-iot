@@ -10,7 +10,7 @@ interface BackButtonProps {
 
 export const BackButton = ({ label, onClick }: BackButtonProps) => {
     return (
-        <Button startIcon={<ArrowBackIcon />} onClick={onClick} sx={{ mb: 3 }}>
+        <Button variant="outlined" startIcon={<ArrowBackIcon />} onClick={onClick} sx={{ mb: 3 }}>
             {label}
         </Button>
     );

@@ -42,6 +42,7 @@ interface TimeRangeToggleProps<T extends string> {
     options: ToggleOption<T>[];
     onChange: (e: React.MouseEvent<HTMLElement>, v: T | null) => void;
     className?: string;
+    activeColor?: string;
 }
 
 export const TimeRangeToggle = <T extends string>({
@@ -49,6 +50,7 @@ export const TimeRangeToggle = <T extends string>({
     options,
     onChange,
     className = 'time-range-toggle',
+    activeColor,
 }: TimeRangeToggleProps<T>) => (
     <ToggleButtonGroup
         value={value}
@@ -58,7 +60,20 @@ export const TimeRangeToggle = <T extends string>({
         size="small"
     >
         {options.map((option) => (
-            <ToggleButton key={option.value} value={option.value}>
+            <ToggleButton
+                key={option.value}
+                value={option.value}
+                sx={activeColor ? {
+                    '&.Mui-selected': {
+                        backgroundColor: `${activeColor} !important`,
+                        boxShadow: `0 2px 8px ${activeColor}4D`,
+                        '&:hover': {
+                            backgroundColor: `${activeColor} !important`,
+                            filter: 'brightness(0.9)',
+                        },
+                    },
+                } : undefined}
+            >
                 {option.label}
             </ToggleButton>
         ))}

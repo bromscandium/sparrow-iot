@@ -1,7 +1,7 @@
 export * from './common';
 export { BackButton, InfoField, DeleteDialog } from '@/components/common/info';
 export { SensorCard } from '@/components/pages/deviceDashboard/SensorCard';
-export { DeviceCard } from '@/components/pages/devices/DeviceCard';
+export { DeviceCard } from '@/components/pages/home/DeviceCard';
 export { DeviceSettings } from '@/components/pages/deviceSettings/DeviceSettings';
 export { AuthForm } from '@/components/common/forms/AuthForm';
 export type { AuthFieldConfig, AuthFormProps } from '@/components/common/forms/AuthForm';

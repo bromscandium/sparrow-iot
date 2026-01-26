@@ -30,7 +30,6 @@ async def update(user_id: int, data: UserUpdate) -> User | None:
 
     update_data = data.model_dump(exclude_unset=True)
 
-    # Handle password separately (needs hashing)
     if "password" in update_data:
         user.set_password(update_data.pop("password"))
 

@@ -90,23 +90,31 @@ export const theme = createTheme({
                     padding: '10px 24px',
                     fontSize: 15,
                     transition: 'all 0.2s ease',
+                    boxShadow: 'none',
+                    '&:hover': {
+                        boxShadow: 'none',
+                    },
                 },
                 contained: {
-                    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.2)',
+                    backgroundColor: '#10B981',
+                    color: '#FFFFFF',
+                    border: '2px solid #10B981',
                     '&:hover': {
-                        boxShadow: '0 6px 20px rgba(16, 185, 129, 0.35)',
-                        transform: 'translateY(-2px)',
+                        backgroundColor: 'transparent',
+                        color: '#10B981',
+                        border: '2px solid #10B981',
                     },
                 },
                 outlined: {
                     borderWidth: 2,
                     borderColor: '#D1D5DB',
                     color: '#374151',
+                    backgroundColor: 'transparent',
                     '&:hover': {
                         borderWidth: 2,
                         borderColor: '#10B981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.05)',
-                        color: '#059669',
+                        backgroundColor: '#10B981',
+                        color: '#FFFFFF',
                     },
                 },
             },
@@ -126,6 +134,12 @@ export const theme = createTheme({
                         borderRadius: 20,
                         border: '1px solid #E5E7EB',
                         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.06)',
+                    },
+                    '&.no-hover': {
+                        '&:hover': {
+                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                            borderColor: '#E5E7EB',
+                        },
                     },
                 },
             },
@@ -354,9 +368,8 @@ export const theme = createTheme({
                         height: 44,
                         transition: 'all 0.2s ease',
                         '&:hover': {
-                            backgroundColor: '#F9FAFB',
+                            backgroundColor: '#F3F4F6',
                             borderColor: '#10B981',
-                            transform: 'translateY(-2px)',
                         },
                     },
                 },
@@ -503,7 +516,6 @@ export const sidebarTheme = createTheme({
                     },
                     '&.Mui-selected': {
                         backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                        borderLeft: '3px solid #10B981',
                         '&:hover': {
                             backgroundColor: 'rgba(16, 185, 129, 0.2)',
                         },

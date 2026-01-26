@@ -5,7 +5,7 @@ from app.models import Device, Sensor, SensorReading, User
 from app.websockets.manager import broadcast
 from app.services import notifications as notification_service
 from app.utils import get_logger
-from app.mqtt.config import get_sensor_config
+from app.mqtt.config import get_sensor_config, calculate_status
 
 logger = get_logger("mqtt.handlers")
 
@@ -22,14 +22,31 @@ async def get_system_user() -> User:
     return user
 
 
-async def check_thresholds(sensor: Sensor, value: float, device: Device):
-    if sensor.max_value is not None and value > sensor.max_value:
-        alert_msg = f"Sensor '{sensor.type}' exceeded max: {value} > {sensor.max_value}"
-        alert_type = "max_exceeded"
-    elif sensor.min_value is not None and value < sensor.min_value:
-        alert_msg = f"Sensor '{sensor.type}' below min: {value} < {sensor.min_value}"
-        alert_type = "min_exceeded"
+async def check_thresholds(sensor: Sensor, value: float, device: Device, raw_key: str):
+    """Check thresholds based on sensor config and send alerts if needed."""
+    config = get_sensor_config(raw_key)
+    warn_range = config.get("warning", [None, None])
+    warn_min, warn_max = warn_range
+
+    if warn_min is None or warn_max is None:
+        return
+
+    alert_msg = None
+    alert_type = None
+
+    if raw_key in ["mq5_analog", "mq9_analog"]:
+        if value > warn_max:
+            alert_msg = f"Sensor '{sensor.name}' critical level: {value} {sensor.unit}"
+            alert_type = "critical"
     else:
+        if value > warn_max:
+            alert_msg = f"Sensor '{sensor.name}' exceeded max: {value} > {warn_max} {sensor.unit}"
+            alert_type = "max_exceeded"
+        elif value < warn_min:
+            alert_msg = f"Sensor '{sensor.name}' below min: {value} < {warn_min} {sensor.unit}"
+            alert_type = "min_exceeded"
+
+    if not alert_msg:
         return
 
     logger.warning(f"Threshold violation on device {device.id}: {alert_msg}")
@@ -45,13 +62,13 @@ async def check_thresholds(sensor: Sensor, value: float, device: Device):
             "device_id": device.id,
             "device_name": device.name,
             "sensor_type": sensor.type,
+            "sensor_name": sensor.name,
             "value": value,
-            "threshold": sensor.max_value if alert_type == "max_exceeded" else sensor.min_value,
             "message": alert_msg,
             "notification_id": notification.id
         }
         await broadcast(alert_broadcast)
-        logger.info(f"Alert broadcast sent for sensor {sensor.type}")
+        logger.info(f"Alert broadcast sent for sensor {sensor.name}")
     except Exception as e:
         logger.error(f"Failed to create notification: {e}")
 
@@ -68,7 +85,7 @@ def extract_sensors(data: list) -> list[dict]:
         try:
             config = get_sensor_config(key)
             sensors.append({
-                "raw_name": key,
+                "raw_key": key,
                 "config": config,
                 "value": float(value),
             })
@@ -120,6 +137,7 @@ async def handle_mqtt_message(topic: str, payload: bytes):
         for sensor_payload in sensors_data:
             config = sensor_payload.get("config")
             value = sensor_payload.get("value")
+            raw_key = sensor_payload.get("raw_key")
             sensor_type = config.get("type")
 
             if sensor_type is None or value is None:
@@ -133,15 +151,16 @@ async def handle_mqtt_message(topic: str, payload: bytes):
                     name=sensor_name,
                     type=sensor_type,
                     unit=config.get("unit", ""),
-                    min_value=config.get("min_value"),
-                    max_value=config.get("max_value"),
                 )
                 existing_sensors[sensor_name] = sensor
                 logger.info(f"Auto-created sensor '{sensor_name}' ({sensor_type}) for device {device_id}")
 
+            status = calculate_status(raw_key, value)
+
             sensor.current_value = float(value)
+            sensor.status = status
             sensor.last_updated = datetime.now(UTC)
-            await sensor.save(update_fields=["current_value", "last_updated"])
+            await sensor.save(update_fields=["current_value", "status", "last_updated"])
 
             await SensorReading.create(
                 sensor=sensor,
@@ -151,14 +170,15 @@ async def handle_mqtt_message(topic: str, payload: bytes):
 
             logger.info(f"Sensor '{sensor_type}' updated: {value}")
 
-            await check_thresholds(sensor, float(value), device)
+            await check_thresholds(sensor, float(value), device, raw_key)
 
             try:
                 msg = {
                     "type": "sensor_update",
                     "device": device.id,
                     "sensor": sensor_type,
-                    "value": float(value)
+                    "value": float(value),
+                    "status": status,
                 }
                 await broadcast(msg)
                 logger.debug(f"Broadcast sensor update for {sensor_type}")

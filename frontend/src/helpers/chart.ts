@@ -70,18 +70,26 @@ export const calculateHoveredPoint = (
     maxValue: number,
     timeRange: TimeRange
 ): HoveredPointData | null => {
-    if (chartData.length === 0) return null;
+    if (chartData.length < 2) return null;
 
     const svg = e.currentTarget;
     const rect = svg.getBoundingClientRect();
+    if (rect.width === 0) return null;
+
     const relativeX = (e.clientX - rect.left) / rect.width;
     const index = Math.round(relativeX * (chartData.length - 1));
 
     if (index < 0 || index >= chartData.length) return null;
 
     const point = chartData[index];
+    const range = maxValue - minValue;
+
     const svgX = (index / (chartData.length - 1)) * CHART_WIDTH;
-    const svgY = CHART_HEIGHT - ((point.value - minValue) / (maxValue - minValue)) * CHART_CONTENT_HEIGHT;
+    const svgY = range === 0
+        ? CHART_HEIGHT / 2
+        : CHART_HEIGHT - ((point.value - minValue) / range) * CHART_CONTENT_HEIGHT;
+
+    if (!Number.isFinite(svgX) || !Number.isFinite(svgY)) return null;
 
     return {
         x: svgX,

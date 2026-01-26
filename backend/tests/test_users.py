@@ -51,8 +51,8 @@ class TestUserService:
     async def test_list_all_as_admin(self, db, test_admin, test_user):
         result = await user_service.list_all(test_admin)
 
-        assert len(result.users) >= 2
-        emails = [u.email for u in result.users]
+        assert len(result) >= 2
+        emails = [u.email for u in result]
         assert test_admin.email in emails
         assert test_user.email in emails
 

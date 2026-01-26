@@ -91,24 +91,20 @@ export default function AdminSensorDetailPage() {
                                 {sensor.type} Sensor
                             </Typography>
                             <Typography color="text.secondary">Sensor ID: {sensor.id}</Typography>
-                            <Box display="flex" gap={1} mt={1}>
-                                <Chip
-                                    label={sensor.status}
-                                    size="small"
-                                    color={
-                                        sensor.status === 'normal'
-                                            ? 'success'
-                                            : sensor.status === 'warning'
-                                            ? 'warning'
-                                            : 'error'
-                                    }
-                                />
-                                <Chip
-                                    label={sensor.enabled ? 'Enabled' : 'Disabled'}
-                                    size="small"
-                                    color={sensor.enabled ? 'success' : 'default'}
-                                />
-                            </Box>
+                            <Chip
+                                label={sensor.status.toUpperCase()}
+                                size="small"
+                                sx={{
+                                    mt: 1,
+                                    bgcolor: sensor.status === 'good'
+                                        ? '#10B981'
+                                        : sensor.status === 'warning'
+                                        ? '#3B82F6'
+                                        : '#EF4444',
+                                    color: '#FFFFFF',
+                                    fontWeight: 600,
+                                }}
+                            />
                         </Box>
                         <Button
                             variant="outlined"
@@ -139,8 +135,7 @@ export default function AdminSensorDetailPage() {
                         </Grid>
                         {[
                             { label: 'Unit', value: sensor.unit || '—' },
-                            { label: 'Min Value', value: sensor.min_value ?? '—' },
-                            { label: 'Max Value', value: sensor.max_value ?? '—' },
+                            { label: 'Type', value: sensor.type || '—' },
                             { label: 'Last Updated', value: sensor.last_updated ? new Date(sensor.last_updated).toLocaleString() : 'Never' },
                         ].map((field) => (
                             <InfoField key={field.label} label={field.label} value={field.value} md={3} />

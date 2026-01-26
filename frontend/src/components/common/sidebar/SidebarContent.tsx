@@ -47,7 +47,7 @@ export const SidebarContent = ({ onNavigate }: SidebarContentProps) => {
     };
 
     const handleLogoClick = () => {
-        router.push(isAdminRoute ? Routes.Admin.Home.href : Routes.Devices.href);
+        router.push(isAdminRoute ? Routes.Admin.Home.href : Routes.Home.href);
         onNavigate?.();
     };
 
@@ -110,7 +110,7 @@ export const SidebarContent = ({ onNavigate }: SidebarContentProps) => {
                 </ListItemButton>
                 <ListItemButton onClick={() => setNotificationsOpen(true)}>
                     <Stack direction="row" alignItems="center" spacing={1.5}>
-                        <Avatar sx={{ width: 28, height: 28, bgcolor: 'info.main' }}>
+                        <Avatar sx={{ width: 28, height: 28, bgcolor: 'success.main' }}>
                             <NotificationsRoundedIcon fontSize="small" sx={{ color: 'common.white' }} />
                         </Avatar>
                         <ListItemText primary="Notifications" />
