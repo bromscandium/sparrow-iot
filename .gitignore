@@ -33,6 +33,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 *.env
 *.venv
+
 # vercel
 .vercel
 
@@ -42,3 +43,24 @@ frontend/next-env.d.ts
 /frontend/node_modules
 .claude
 /frontend/.next
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Vim swap files
+*.swp
+*.swo
+*~
+
+# SSH keys
+gitlab_ci_deploy
+gitlab_ci_deploy.pub
+*.pub
+id_*
