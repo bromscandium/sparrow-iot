@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useMemo } from 'react';
 import { Box, Container, Grid, Typography, CircularProgress, Alert } from '@mui/material';
 import { useRouter, useParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,7 +16,12 @@ export default function DeviceDashboardPage() {
   const deviceId = Number(params.deviceId);
   const dispatch = useDispatch<AppDispatch>();
 
-  const { selectedDevice: device, loading, error } = useSelector((state: RootState) => state.devices);
+  const { selectedDevice: device, loading, error, recentValues } = useSelector((state: RootState) => state.devices);
+
+  // Helper to get recent values for a sensor
+  const getRecentValues = useCallback((sensorName: string) => {
+    return recentValues[`${deviceId}-${sensorName}`] || [];
+  }, [recentValues, deviceId]);
 
   useWebSocket();
 
@@ -75,6 +80,7 @@ export default function DeviceDashboardPage() {
                       sensor={sensor}
                       deviceOnline={device.is_online}
                       onClick={() => handleSensorClick(sensor.id)}
+                      recentValues={getRecentValues(sensor.name)}
                     />
                   </Grid>
                 ))}

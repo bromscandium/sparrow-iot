@@ -1,8 +1,11 @@
+import { useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import type { SensorRead } from '@/interfaces';
 import { StatGrid } from '@/components/ui';
 import { GridItem } from "@/components/ui/GridMapper";
 import { getSensorStatusColor } from '@/constants';
+import { getSensorIcon } from '@/helpers';
+import { useAnimatedNumber } from '@/hooks';
 
 interface CurrentStatusProps {
     sensor: SensorRead;
@@ -10,6 +13,19 @@ interface CurrentStatusProps {
 
 export const CurrentStatus = ({ sensor }: CurrentStatusProps) => {
     const { color: statusColor, bg: statusBg } = getSensorStatusColor(sensor.status);
+
+    const sensorIcon = useMemo(() => {
+        return getSensorIcon(sensor.name, sensor.current_value, sensor.status, { fontSize: 28 });
+    }, [sensor.name, sensor.current_value, sensor.status]);
+
+    // Animated value
+    const decimals = useMemo(() => {
+        const val = sensor.current_value;
+        if (val === null || val === undefined) return 1;
+        return val < 100 ? 1 : 0;
+    }, [sensor.current_value]);
+
+    const animatedValue = useAnimatedNumber(sensor.current_value, { decimals, duration: 600 });
 
     const statusItems: GridItem[] = [
         { label: 'Sensor Type', value: sensor.type, valueSx: { textTransform: 'capitalize' } },
@@ -40,8 +56,34 @@ export const CurrentStatus = ({ sensor }: CurrentStatusProps) => {
                     justifyContent: 'center',
                     flexShrink: 0,
                     border: '8px solid rgba(255, 255, 255, 0.2)',
+                    position: 'relative',
+                    transition: 'all 0.3s ease',
+                    '@keyframes pulse': {
+                        '0%, 100%': { boxShadow: `0 20px 40px ${statusColor}40` },
+                        '50%': { boxShadow: `0 25px 50px ${statusColor}60` },
+                    },
+                    animation: sensor.status === 'critical' ? 'pulse 2s infinite' : 'none',
                 }}
             >
+                {/* Icon in corner */}
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: 8,
+                        right: 8,
+                        bgcolor: 'rgba(255,255,255,0.2)',
+                        borderRadius: '50%',
+                        p: 0.5,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <Box sx={{ '& svg': { color: '#FFFFFF !important' } }}>
+                        {sensorIcon.icon}
+                    </Box>
+                </Box>
+
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
                     <Typography
                         sx={{
@@ -50,11 +92,12 @@ export const CurrentStatus = ({ sensor }: CurrentStatusProps) => {
                             color: '#FFFFFF',
                             lineHeight: 1,
                             textShadow: '0 2px 12px rgba(0, 0, 0, 0.2)',
+                            transition: 'all 0.3s ease',
                         }}
                     >
-                        {sensor.type === 'humidity' && sensor.current_value != null
-                            ? Math.round(sensor.current_value)
-                            : sensor.current_value ?? '--'}
+                        {sensor.current_value !== null && sensor.current_value !== undefined
+                            ? animatedValue
+                            : '--'}
                     </Typography>
                     <Typography variant="body1" sx={{ color: '#FFFFFF', opacity: 0.9, fontWeight: 600 }}>
                         {sensor.unit}

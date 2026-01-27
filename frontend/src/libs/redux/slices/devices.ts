@@ -2,18 +2,25 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { DeviceRead, DeviceCreate, DeviceUpdate } from '@/interfaces';
 import { deviceApi } from '@/api/devices';
 
+// Store recent values for sparkline charts (max 20 values per sensor)
+type RecentValuesMap = Record<string, number[]>; // key: `${deviceId}-${sensorName}`
+
 interface DevicesState {
   devices: DeviceRead[];
   selectedDevice: DeviceRead | null;
   loading: boolean;
   error?: string;
+  recentValues: RecentValuesMap;
 }
+
+const MAX_RECENT_VALUES = 20;
 
 const initialState: DevicesState = {
   devices: [],
   selectedDevice: null,
   loading: false,
   error: undefined,
+  recentValues: {},
 };
 
 export const fetchDevicesThunk = createAsyncThunk<
@@ -99,6 +106,12 @@ const devicesSlice = createSlice({
       action: PayloadAction<{ deviceId: number; sensorName: string; value: number; status?: string }>
     ) => {
       const { deviceId, sensorName, value, status } = action.payload;
+
+      // Update recent values for sparkline
+      const key = `${deviceId}-${sensorName}`;
+      const existingValues = state.recentValues[key] || [];
+      state.recentValues[key] = [...existingValues, value].slice(-MAX_RECENT_VALUES);
+
       const device = state.devices.find((d) => d.id === deviceId);
       if (device) {
         const sensor = device.sensors.find((s) => s.name === sensorName);

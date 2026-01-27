@@ -2,17 +2,20 @@
 
 import { memo, useMemo } from 'react';
 import { Card, CardContent, Typography, Box, Chip, Stack } from '@mui/material';
-import AcUnitIcon from '@mui/icons-material/AcUnit';
 import type { SensorRead } from '@/interfaces';
 import { getSensorStatusColor, statusColors } from '@/constants';
+import { getSensorIcon } from '@/helpers';
+import { useAnimatedNumber } from '@/hooks';
+import { MiniSparkline } from '@/components/common/chart/MiniSparkline';
 
 interface SensorCardProps {
     sensor: SensorRead;
     deviceOnline?: boolean;
     onClick?: () => void;
+    recentValues?: number[];
 }
 
-export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: SensorCardProps) => {
+export const SensorCard = memo(({ sensor, deviceOnline = true, onClick, recentValues = [] }: SensorCardProps) => {
     const isActive = deviceOnline && sensor.enabled;
     const statusLabel = deviceOnline ? (sensor.enabled ? sensor.status : 'Disabled') : 'Offline';
 
@@ -36,11 +39,19 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
         };
     }, [deviceOnline, sensor.enabled, colors.color]);
 
-    const showCoolingIcon = useMemo(() => {
-        const isTemperature = sensor.type.toLowerCase().includes('temperature') ||
-                             sensor.name.toLowerCase().includes('temperature');
-        return isActive && isTemperature && sensor.status === 'warning';
-    }, [isActive, sensor.type, sensor.name, sensor.status]);
+    const sensorIcon = useMemo(() => {
+        if (!isActive) return null;
+        return getSensorIcon(sensor.name, sensor.current_value, sensor.status);
+    }, [isActive, sensor.name, sensor.current_value, sensor.status]);
+
+    // Animated number with decimals based on value
+    const decimals = useMemo(() => {
+        const val = sensor.current_value;
+        if (val === null || val === undefined) return 1;
+        return val < 100 ? 1 : 0;
+    }, [sensor.current_value]);
+
+    const animatedValue = useAnimatedNumber(sensor.current_value, { decimals });
 
     return (
         <Card
@@ -55,6 +66,10 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
                 '&:hover': {
                     boxShadow: `0 8px 25px -5px ${colors.color}40`,
                     backgroundColor: isActive ? colors.bg : statusColors.inactive.bg,
+                },
+                '@keyframes pulse': {
+                    '0%, 100%': { opacity: 1 },
+                    '50%': { opacity: 0.6 },
                 },
             }}
             onClick={onClick}
@@ -72,8 +87,16 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
                         >
                             {sensor.name || sensor.type}
                         </Typography>
-                        {showCoolingIcon && (
-                            <AcUnitIcon sx={{ color: colors.color, fontSize: 20 }} />
+                        {sensorIcon && (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    animation: sensor.status === 'critical' ? 'pulse 1s infinite' : 'none',
+                                }}
+                            >
+                                {sensorIcon.icon}
+                            </Box>
                         )}
                     </Stack>
                     <Chip
@@ -93,9 +116,12 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
                         sx={{
                             lineHeight: 1,
                             color: isActive ? colors.color : statusColors.inactive.color,
+                            transition: 'color 0.3s ease',
                         }}
                     >
-                        {sensor.current_value ?? '—'}
+                        {sensor.current_value !== null && sensor.current_value !== undefined
+                            ? animatedValue
+                            : '—'}
                         <Typography
                             component="span"
                             variant="h6"
@@ -110,15 +136,13 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick }: Sensor
                     </Typography>
                 </Box>
 
-                <Box flex={1} my={4} display="flex" alignItems="center">
-                    <Box
-                        sx={{
-                            width: '100%',
-                            height: 2,
-                            bgcolor: colors.color,
-                            opacity: isActive ? 0.4 : 0.2,
-                            borderRadius: 1,
-                        }}
+                <Box flex={1} my={2} display="flex" alignItems="center">
+                    <MiniSparkline
+                        data={recentValues}
+                        color={colors.color}
+                        height={50}
+                        inactive={!isActive}
+                        animated={true}
                     />
                 </Box>
 

@@ -7,3 +7,4 @@ export { getDeviceStatusMessage, getTrendColor } from './status';
 export type { StatusMessage } from './status';
 export { filterChartData, calculateChartStats, formatChartTime, calculateHoveredPoint } from './chart';
 export type { TimeRange, ChartStats, HoveredPointData } from './chart';
+export { getSensorIcon } from './sensorIcons';
