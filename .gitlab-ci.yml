@@ -14,7 +14,6 @@ deploy:
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
   script:
-    # Create all necessary directories
     - ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p ${DEPLOY_PATH}/frontend ${DEPLOY_PATH}/backend"
 
     - scp -i ~/.ssh/id_ed25519 $ROOT_ENV_FILE ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/.env
@@ -27,14 +26,15 @@ deploy:
       set -e
       cd ${DEPLOY_PATH}
       
-      # Check if git repo exists, if not - clone it
       if [ ! -d .git ]; then
-        echo 'Cloning repository...'
-        git clone ${CI_REPOSITORY_URL} .
-      else
-        echo 'Pulling latest changes...'
-        git pull origin main
+        echo 'Initializing git repository...'
+        git init
+        git remote add origin ${CI_REPOSITORY_URL}
       fi
+      
+      echo 'Pulling latest changes...'
+      git fetch origin main
+      git reset --hard origin/main
       
       echo 'Git pull completed'
       git log -1 --oneline
