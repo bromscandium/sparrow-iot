@@ -3,15 +3,18 @@ stages: [deploy]
 deploy:
   stage: deploy
   image: alpine:3.20
+  tags:
+    - docker
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   before_script:
-    - apk add --no-cache openssh-client
+    - apk add --no-cache openssh-client git
     - mkdir -p ~/.ssh
     - echo "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
   script:
+    # Create all necessary directories
     - ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p ${DEPLOY_PATH}/frontend ${DEPLOY_PATH}/backend"
 
     - scp -i ~/.ssh/id_ed25519 $ROOT_ENV_FILE ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/.env
@@ -23,7 +26,25 @@ deploy:
       "
       set -e
       cd ${DEPLOY_PATH}
-      git pull
+      
+      # Check if git repo exists, if not - clone it
+      if [ ! -d .git ]; then
+        echo 'Cloning repository...'
+        git clone ${CI_REPOSITORY_URL} .
+      else
+        echo 'Pulling latest changes...'
+        git pull origin main
+      fi
+      
+      echo 'Git pull completed'
+      git log -1 --oneline
+      
+      echo 'Starting Docker Compose...'
       docker compose up -d --build
+      
+      echo 'Container status:'
       docker compose ps
+      
+      echo 'Recent logs:'
+      docker compose logs --tail=50
       "
