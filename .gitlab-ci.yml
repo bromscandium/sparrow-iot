@@ -26,9 +26,13 @@ deploy:
       set -e
       cd ${DEPLOY_PATH}
       
+      REPO_SSH_URL=\$(echo '${CI_REPOSITORY_URL}' | sed 's|https://|git@|' | sed 's|/|:|' | sed 's|:|/|2g')
+      
       if [ ! -d .git ]; then
         git init
-        git remote add origin ${CI_REPOSITORY_SSH_URL}
+        git remote add origin \${REPO_SSH_URL}
+      else
+        git remote set-url origin \${REPO_SSH_URL}
       fi
       
       git fetch origin main
