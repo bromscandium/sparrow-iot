@@ -31,8 +31,7 @@ export const getDeviceStatusMessage = (
     if (criticalSensors.length > 0) {
         return {
             title: 'Critical Situation!',
-            subtitle: 'Fire detected! Check your home immediately',
-            icon: 'local_fire_department',
+            subtitle: 'Check your home immediately',
             color: statusColors.critical.color,
             bgColor: statusColors.critical.bg,
         };
@@ -42,7 +41,6 @@ export const getDeviceStatusMessage = (
         return {
             title: 'Attention Required',
             subtitle: `${warningSensors.length} sensor(s) showing deviation from normal`,
-            icon: 'warning',
             color: statusColors.warning.color,
             bgColor: statusColors.warning.bg,
         };
@@ -51,7 +49,6 @@ export const getDeviceStatusMessage = (
     return {
         title: 'Everything is Safe',
         subtitle: 'All systems operating normally',
-        icon: 'check_circle',
         color: statusColors.success.color,
         bgColor: statusColors.success.bg,
     };

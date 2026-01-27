@@ -11,6 +11,11 @@ async def websocket_endpoint(ws: WebSocket, token: str | None = Query(None)):
         token = ws.cookies.get("ACCESS_TOKEN")
 
     if not token:
+        auth_header = ws.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+
+    if not token:
         await ws.close(code=4001, reason="Token required")
         return
 
@@ -31,5 +36,6 @@ async def websocket_endpoint(ws: WebSocket, token: str | None = Query(None)):
                 await ws.send_json({"type": "pong"})
     except WebSocketDisconnect:
         WS_CLIENTS.discard(ws)
-    except Exception:
+    except Exception as e:
+        print(f"WebSocket error: {e}")
         WS_CLIENTS.discard(ws)
