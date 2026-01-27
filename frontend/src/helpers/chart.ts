@@ -31,7 +31,7 @@ export const calculateChartStats = (data: SensorReading[]): ChartStats => {
     const min = Math.min(...values).toFixed(2);
     const max = Math.max(...values).toFixed(2);
     const trend = values[values.length - 1] - values[0];
-    const trendPercent = ((trend / values[0]) * 100).toFixed(1);
+    const trendPercent = values[0] !== 0 ? ((trend / values[0]) * 100).toFixed(1) : '0';
 
     return { avg, min, max, trend: trendPercent };
 };

@@ -127,13 +127,12 @@ const sensorSlice = createSlice({
         state.selectedSensor.last_updated = timestamp;
         if (status) state.selectedSensor.status = status;
 
-        // Add new reading to the readings array (prepend for most recent first)
         const newReading: ReadingRead = {
-          id: -Date.now(), // Temporary negative id for WebSocket readings
+          id: -Date.now(),
           value,
           timestamp,
         };
-        state.readings = [newReading, ...state.readings].slice(0, 100); // Keep max 100 readings
+        state.readings = [...state.readings, newReading].slice(-100);
       }
     },
   },
