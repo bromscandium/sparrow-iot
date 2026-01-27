@@ -41,8 +41,8 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick, recentVa
 
     const sensorIcon = useMemo(() => {
         if (!isActive) return null;
-        return getSensorIcon(sensor.name, sensor.current_value, sensor.status);
-    }, [isActive, sensor.name, sensor.current_value, sensor.status]);
+        return getSensorIcon(sensor.name, sensor.current_value, sensor.status, colors.color);
+    }, [isActive, sensor.name, sensor.current_value, sensor.status, colors.color]);
 
     // Animated number with decimals based on value
     const decimals = useMemo(() => {
@@ -104,6 +104,7 @@ export const SensorCard = memo(({ sensor, deviceOnline = true, onClick, recentVa
                         size="small"
                         sx={{
                             textTransform: 'capitalize',
+                            transition: 'all 0.3s ease',
                             ...chipStyles,
                         }}
                     />

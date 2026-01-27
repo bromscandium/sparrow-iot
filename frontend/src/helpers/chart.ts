@@ -1,6 +1,6 @@
 import type { SensorReading } from '@/interfaces';
 
-export type TimeRange = 'day' | 'week' | 'month' | 'year';
+export type TimeRange = 'hour' | 'day' | 'week' | 'month' | 'year';
 
 export interface ChartStats {
     avg: string;
@@ -10,6 +10,7 @@ export interface ChartStats {
 }
 
 const TIME_RANGE_CONFIG: Record<TimeRange, { hoursBack: number; step: number }> = {
+    hour: { hoursBack: 1, step: 1 },
     day: { hoursBack: 24, step: 1 },
     week: { hoursBack: 24 * 7, step: 3 },
     month: { hoursBack: 24 * 30, step: 12 },
@@ -39,6 +40,8 @@ export const calculateChartStats = (data: SensorReading[]): ChartStats => {
 export const formatChartTime = (timestamp: string, timeRange: TimeRange): string => {
     const date = new Date(timestamp);
     switch (timeRange) {
+        case 'hour':
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         case 'day':
             return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
         case 'week':

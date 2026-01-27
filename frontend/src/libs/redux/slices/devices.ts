@@ -13,7 +13,7 @@ interface DevicesState {
   recentValues: RecentValuesMap;
 }
 
-const MAX_RECENT_VALUES = 20;
+const MAX_RECENT_VALUES = 50;
 
 const initialState: DevicesState = {
   devices: [],

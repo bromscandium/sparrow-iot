@@ -114,16 +114,26 @@ const sensorSlice = createSlice({
       action: PayloadAction<{ deviceId: number; sensorName: string; value: number; status?: string }>
     ) => {
       const { sensorName, value, status } = action.payload;
+      const timestamp = new Date().toISOString();
+
       const sensor = state.sensors.find((s) => s.name === sensorName);
       if (sensor) {
         sensor.current_value = value;
-        sensor.last_updated = new Date().toISOString();
+        sensor.last_updated = timestamp;
         if (status) sensor.status = status;
       }
       if (state.selectedSensor?.name === sensorName) {
         state.selectedSensor.current_value = value;
-        state.selectedSensor.last_updated = new Date().toISOString();
+        state.selectedSensor.last_updated = timestamp;
         if (status) state.selectedSensor.status = status;
+
+        // Add new reading to the readings array (prepend for most recent first)
+        const newReading: ReadingRead = {
+          id: -Date.now(), // Temporary negative id for WebSocket readings
+          value,
+          timestamp,
+        };
+        state.readings = [newReading, ...state.readings].slice(0, 100); // Keep max 100 readings
       }
     },
   },

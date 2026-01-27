@@ -4,7 +4,6 @@ import type { SensorRead } from '@/interfaces';
 import { StatGrid } from '@/components/ui';
 import { GridItem } from "@/components/ui/GridMapper";
 import { getSensorStatusColor } from '@/constants';
-import { getSensorIcon } from '@/helpers';
 import { useAnimatedNumber } from '@/hooks';
 
 interface CurrentStatusProps {
@@ -13,10 +12,6 @@ interface CurrentStatusProps {
 
 export const CurrentStatus = ({ sensor }: CurrentStatusProps) => {
     const { color: statusColor, bg: statusBg } = getSensorStatusColor(sensor.status);
-
-    const sensorIcon = useMemo(() => {
-        return getSensorIcon(sensor.name, sensor.current_value, sensor.status, { fontSize: 28 });
-    }, [sensor.name, sensor.current_value, sensor.status]);
 
     // Animated value
     const decimals = useMemo(() => {
@@ -65,25 +60,6 @@ export const CurrentStatus = ({ sensor }: CurrentStatusProps) => {
                     animation: sensor.status === 'critical' ? 'pulse 2s infinite' : 'none',
                 }}
             >
-                {/* Icon in corner */}
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        top: 8,
-                        right: 8,
-                        bgcolor: 'rgba(255,255,255,0.2)',
-                        borderRadius: '50%',
-                        p: 0.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <Box sx={{ '& svg': { color: '#FFFFFF !important' } }}>
-                        {sensorIcon.icon}
-                    </Box>
-                </Box>
-
                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
                     <Typography
                         sx={{

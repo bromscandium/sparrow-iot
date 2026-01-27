@@ -141,6 +141,7 @@ export default function SensorPage() {
                     sx={{
                         display: 'flex',
                         flexDirection: { xs: 'column', md: 'row' },
+                        alignItems: 'stretch',
                         gap: 2,
                         px: { xs: 2, sm: 2.5, md: 3 },
                         pb: { xs: 2, md: 2.5 },
@@ -160,7 +161,7 @@ export default function SensorPage() {
                         />
                     </Box>
 
-                    <Box sx={{ flex: { xs: 1, md: 1 }, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                    <Box sx={{ flex: { xs: 1, md: 1 }, display: 'flex', flexDirection: 'column' }}>
                         <SensorSidebar sensor={sensor} readings={readings} />
                     </Box>
                 </Box>

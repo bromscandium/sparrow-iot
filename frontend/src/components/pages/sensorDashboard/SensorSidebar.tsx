@@ -12,7 +12,7 @@ export const SensorSidebar = ({ sensor, readings }: SensorSidebarProps) => {
     const statusColor = getSensorStatusColor(sensor.status).color;
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%', flex: 1 }}>
             <RecentReadings
                 readings={readings}
                 unit={sensor.unit}

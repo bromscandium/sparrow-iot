@@ -18,7 +18,6 @@ export default function DeviceDashboardPage() {
 
   const { selectedDevice: device, loading, error, recentValues } = useSelector((state: RootState) => state.devices);
 
-  // Helper to get recent values for a sensor
   const getRecentValues = useCallback((sensorName: string) => {
     return recentValues[`${deviceId}-${sensorName}`] || [];
   }, [recentValues, deviceId]);

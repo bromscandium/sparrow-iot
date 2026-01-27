@@ -13,7 +13,6 @@ const ITEMS_PER_PAGE = 20;
 export const RecentReadings = ({ readings, unit, statusColor = '#10B981' }: RecentReadingsProps) => {
     const [page, setPage] = useState(1);
 
-    // Sort by timestamp descending (most recent first)
     const sortedReadings = [...readings].sort(
         (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
     );
@@ -32,7 +31,8 @@ export const RecentReadings = ({ readings, unit, statusColor = '#10B981' }: Rece
         <Card
             className="no-hover"
             sx={{
-                height: 600,
+                height: '100%',
+                minHeight: 400,
                 display: 'flex',
                 flexDirection: 'column',
                 border: '1px solid #E5E7EB',
