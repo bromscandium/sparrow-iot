@@ -13,6 +13,7 @@ deploy:
     - echo "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+    - ssh-keyscan -H "git.kpi.fei.tuke.sk" >> ~/.ssh/known_hosts
   script:
     - ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p ${DEPLOY_PATH}/frontend ${DEPLOY_PATH}/backend"
 
@@ -27,13 +28,14 @@ deploy:
       
       if [ ! -d .git ]; then
         git init
-        git remote add origin ${CI_REPOSITORY_URL}
+        git remote add origin ${CI_REPOSITORY_SSH_URL}
       fi
       
       git fetch origin main
       git reset --hard origin/main
       git log -1 --oneline
       
+      docker compose down -v
       docker compose up -d --build
       docker compose ps
       docker compose logs --tail=50
