@@ -31,8 +31,7 @@ export const RecentReadings = ({ readings, unit, statusColor = '#10B981' }: Rece
         <Card
             className="no-hover"
             sx={{
-                height: '100%',
-                minHeight: 400,
+                height: 620,
                 display: 'flex',
                 flexDirection: 'column',
                 border: '1px solid #E5E7EB',

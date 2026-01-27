@@ -81,7 +81,6 @@ export const TimeRangeToggle = <T extends string>({
 );
 
 export const TIME_RANGE_OPTIONS: ToggleOption<TimeRange>[] = [
-    { value: 'hour', label: 'Hour' },
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month' },

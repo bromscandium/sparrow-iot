@@ -111,7 +111,7 @@ export const SensorLineChart = memo(({
                     d={areaPath}
                     fill={`url(#chartGradient-${sensorId})`}
                     stroke="none"
-                    style={{ transition: 'd 0.3s ease-out' }}
+                    style={{ transition: 'd 0.5s ease-out, fill 0.3s ease' }}
                 />
 
                 <path
@@ -119,7 +119,7 @@ export const SensorLineChart = memo(({
                     fill="none"
                     stroke={color}
                     strokeWidth="3"
-                    style={{ transition: 'd 0.3s ease-out' }}
+                    style={{ transition: 'd 0.5s ease-out, stroke 0.3s ease' }}
                 />
 
                 {hoveredPoint && Number.isFinite(hoveredPoint.x) && Number.isFinite(hoveredPoint.y) && (

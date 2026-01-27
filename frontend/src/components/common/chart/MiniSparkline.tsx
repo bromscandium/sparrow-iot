@@ -21,9 +21,9 @@ export const MiniSparkline = memo(({
 }: MiniSparklineProps) => {
     const displayColor = inactive ? statusColors.inactive.color : color;
 
-    const { linePath, areaPath, viewBox, lastPoint } = useMemo(() => {
+    const { linePath, areaPath, viewBox } = useMemo(() => {
         if (data.length < 2) {
-            return { linePath: '', areaPath: '', viewBox: '0 0 100 40', lastPoint: null };
+            return { linePath: '', areaPath: '', viewBox: '0 0 100 40' };
         }
 
         const width = 100;
@@ -47,7 +47,6 @@ export const MiniSparkline = memo(({
             linePath: linePoints,
             areaPath: areaPoints,
             viewBox: `0 0 ${width} ${h}`,
-            lastPoint: points[points.length - 1],
         };
     }, [data, height]);
 
@@ -85,10 +84,6 @@ export const MiniSparkline = memo(({
                 width: '100%',
                 height,
                 opacity: inactive ? 0.6 : 1,
-                '@keyframes pulse': {
-                    '0%, 100%': { opacity: 1, transform: 'scale(1)' },
-                    '50%': { opacity: 0.7, transform: 'scale(1.3)' },
-                },
             }}
         >
             <svg
@@ -96,7 +91,6 @@ export const MiniSparkline = memo(({
                 height="100%"
                 viewBox={viewBox}
                 preserveAspectRatio="none"
-                style={{ overflow: 'visible' }}
             >
                 <defs>
                     <linearGradient id={`sparkline-gradient-${color.replace('#', '')}`} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -122,18 +116,6 @@ export const MiniSparkline = memo(({
                         transition: animated ? 'all 0.5s ease-out' : 'none',
                     }}
                 />
-                {lastPoint && !inactive && (
-                    <circle
-                        cx={lastPoint.x}
-                        cy={lastPoint.y}
-                        r={3}
-                        fill={displayColor}
-                        style={{
-                            transition: animated ? 'all 0.5s ease-out' : 'none',
-                            animation: animated ? 'pulse 2s infinite' : 'none',
-                        }}
-                    />
-                )}
             </svg>
         </Box>
     );
