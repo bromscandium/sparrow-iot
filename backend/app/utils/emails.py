@@ -1,7 +1,9 @@
 import aiosmtplib
 from email.message import EmailMessage
 from app.config import settings
-from app.utils.logger import logger
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 async def send_email(to_email: str, subject: str, body: str) -> bool:
