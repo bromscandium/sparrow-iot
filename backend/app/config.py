@@ -28,5 +28,14 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = ""
 
+    CORS_ORIGINS: str = ""  # Additional CORS origins, comma-separated
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        origins = [self.FRONTEND_URL]
+        if self.CORS_ORIGINS:
+            origins.extend([o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()])
+        return origins
+
 
 settings = Settings()
