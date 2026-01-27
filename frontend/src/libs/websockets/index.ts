@@ -38,20 +38,31 @@ class WebSocketService {
   private pingInterval: NodeJS.Timeout | null = null;
   private handlers: Set<MessageHandler> = new Set();
 
+  private getToken(): string | null {
+    if (typeof document === 'undefined') return null;
+    const match = document.cookie.match(/ACCESS_TOKEN=([^;]+)/);
+    return match ? match[1] : null;
+  }
+
   private getWsUrl(): string {
     if (typeof window === 'undefined') return '';
 
-    // Use NEXT_PUBLIC_API_URL for direct backend connection (WebSocket can't be proxied by Next.js rewrites)
+    let baseUrl: string;
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
     if (apiUrl) {
       const url = new URL(apiUrl);
       const protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-      return `${protocol}//${url.host}/ws`;
+      baseUrl = `${protocol}//${url.host}/ws`;
+    } else {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      baseUrl = `${protocol}//${window.location.host}/ws`;
     }
 
-    // Fallback: same host (only works with proper reverse proxy)
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    return `${protocol}//${window.location.host}/ws`;
+    const token = this.getToken();
+    if (token) {
+      return `${baseUrl}?token=${encodeURIComponent(token)}`;
+    }
+    return baseUrl;
   }
 
   connect(): void {

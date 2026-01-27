@@ -14,9 +14,12 @@ export interface GetCookieParams {
 
 export async function setCookie({ name, value, maxAge }: SetCookieParams) {
   const cookieStore = await cookies();
+  // ACCESS_TOKEN needs to be readable by JS for WebSocket auth
+  // REFRESH_TOKEN stays httpOnly for security
+  const isAccessToken = name === 'ACCESS_TOKEN';
   cookieStore.set(name, value, {
     path: '/',
-    httpOnly: true,
+    httpOnly: !isAccessToken,
     sameSite: 'lax',
     secure: process.env.NEXT_PUBLIC_NODE_ENV === 'production',
     maxAge: maxAge,
