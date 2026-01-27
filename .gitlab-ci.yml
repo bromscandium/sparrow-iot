@@ -12,7 +12,7 @@ deploy:
     - chmod 600 ~/.ssh/id_ed25519
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
   script:
-    - ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p ${DEPLOY_PATH}"
+    - ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST} "mkdir -p ${DEPLOY_PATH}/frontend ${DEPLOY_PATH}/backend"
 
     - scp -i ~/.ssh/id_ed25519 $ROOT_ENV_FILE ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/.env
     - scp -i ~/.ssh/id_ed25519 $FE_ENV_FILE ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/frontend/.env
