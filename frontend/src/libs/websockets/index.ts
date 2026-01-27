@@ -40,6 +40,16 @@ class WebSocketService {
 
   private getWsUrl(): string {
     if (typeof window === 'undefined') return '';
+
+    // Use NEXT_PUBLIC_API_URL for direct backend connection (WebSocket can't be proxied by Next.js rewrites)
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (apiUrl) {
+      const url = new URL(apiUrl);
+      const protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${protocol}//${url.host}/ws`;
+    }
+
+    // Fallback: same host (only works with proper reverse proxy)
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     return `${protocol}//${window.location.host}/ws`;
   }
