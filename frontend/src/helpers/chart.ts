@@ -18,7 +18,10 @@ const TIME_RANGE_CONFIG: Record<TimeRange, { hoursBack: number; step: number }> 
 
 export const filterChartData = (history: SensorReading[], timeRange: TimeRange): SensorReading[] => {
     const { hoursBack, step } = TIME_RANGE_CONFIG[timeRange];
-    return history.slice(-hoursBack).filter((_, i) => i % step === 0);
+    const sorted = [...history].sort((a, b) =>
+        new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+    );
+    return sorted.slice(-hoursBack).filter((_, i) => i % step === 0);
 };
 
 export const calculateChartStats = (data: SensorReading[]): ChartStats => {
