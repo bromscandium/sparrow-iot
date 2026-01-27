@@ -176,11 +176,11 @@ async def handle_mqtt_message(topic: str, payload: bytes):
                 msg = {
                     "type": "sensor_update",
                     "device": device.id,
-                    "sensor": sensor_type,
+                    "sensor": sensor_name,  # Use sensor name (Temperature/Humidity) not type (DHT22)
                     "value": float(value),
                     "status": status,
                 }
                 await broadcast(msg)
-                logger.debug(f"Broadcast sensor update for {sensor_type}")
+                logger.debug(f"Broadcast sensor update for {sensor_name}")
             except Exception as e:
                 logger.error(f"Broadcast error: {e}")

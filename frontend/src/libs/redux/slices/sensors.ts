@@ -111,17 +111,19 @@ const sensorSlice = createSlice({
     },
     updateSensorValue: (
       state,
-      action: PayloadAction<{ deviceId: number; sensorType: string; value: number }>
+      action: PayloadAction<{ deviceId: number; sensorName: string; value: number; status?: string }>
     ) => {
-      const { sensorType, value } = action.payload;
-      const sensor = state.sensors.find((s) => s.type === sensorType);
+      const { sensorName, value, status } = action.payload;
+      const sensor = state.sensors.find((s) => s.name === sensorName);
       if (sensor) {
         sensor.current_value = value;
         sensor.last_updated = new Date().toISOString();
+        if (status) sensor.status = status;
       }
-      if (state.selectedSensor?.type === sensorType) {
+      if (state.selectedSensor?.name === sensorName) {
         state.selectedSensor.current_value = value;
         state.selectedSensor.last_updated = new Date().toISOString();
+        if (status) state.selectedSensor.status = status;
       }
     },
   },

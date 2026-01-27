@@ -7,20 +7,20 @@ import { useToast } from '@/providers';
 
 export const useWebSocket = () => {
   const dispatch = useDispatch();
-  const { showAlert } = useToast();
+  const { showError } = useToast();
 
   const handleMessage = useCallback(
     (message: WebSocketMessage) => {
       switch (message.type) {
         case 'sensor_update': {
-          const { device, sensor, value } = message as SensorUpdateMessage;
-          dispatch(updateSensorValue({ deviceId: device, sensorType: sensor, value }));
-          dispatch(updateDeviceSensorValue({ deviceId: device, sensorType: sensor, value }));
+          const { device, sensor, value, status } = message as SensorUpdateMessage;
+          dispatch(updateSensorValue({ deviceId: device, sensorName: sensor, value, status }));
+          dispatch(updateDeviceSensorValue({ deviceId: device, sensorName: sensor, value, status }));
           break;
         }
         case 'alert': {
           const alert = message as AlertMessage;
-          showAlert(alert.message);
+          showError(alert.message, 'Alert');
           break;
         }
         case 'snapshot':
@@ -28,7 +28,7 @@ export const useWebSocket = () => {
           break;
       }
     },
-    [dispatch, showAlert]
+    [dispatch, showError]
   );
 
   useEffect(() => {

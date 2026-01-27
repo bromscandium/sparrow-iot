@@ -96,24 +96,26 @@ const devicesSlice = createSlice({
     },
     updateDeviceSensorValue: (
       state,
-      action: PayloadAction<{ deviceId: number; sensorType: string; value: number }>
+      action: PayloadAction<{ deviceId: number; sensorName: string; value: number; status?: string }>
     ) => {
-      const { deviceId, sensorType, value } = action.payload;
+      const { deviceId, sensorName, value, status } = action.payload;
       const device = state.devices.find((d) => d.id === deviceId);
       if (device) {
-        const sensor = device.sensors.find((s) => s.type === sensorType);
+        const sensor = device.sensors.find((s) => s.name === sensorName);
         if (sensor) {
           sensor.current_value = value;
           sensor.last_updated = new Date().toISOString();
+          if (status) sensor.status = status;
         }
         device.is_online = true;
         device.last_seen = new Date().toISOString();
       }
       if (state.selectedDevice?.id === deviceId) {
-        const sensor = state.selectedDevice.sensors.find((s) => s.type === sensorType);
+        const sensor = state.selectedDevice.sensors.find((s) => s.name === sensorName);
         if (sensor) {
           sensor.current_value = value;
           sensor.last_updated = new Date().toISOString();
+          if (status) sensor.status = status;
         }
         state.selectedDevice.is_online = true;
         state.selectedDevice.last_seen = new Date().toISOString();

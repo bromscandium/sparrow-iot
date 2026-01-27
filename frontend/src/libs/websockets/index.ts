@@ -5,6 +5,7 @@ export interface SensorUpdateMessage {
   device: number;
   sensor: string;
   value: number;
+  status?: string;
 }
 
 export interface SnapshotMessage {
