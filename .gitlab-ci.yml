@@ -20,31 +20,21 @@ deploy:
     - scp -i ~/.ssh/id_ed25519 $FE_ENV_FILE ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/frontend/.env
     - scp -i ~/.ssh/id_ed25519 $BE_ENV_FILE ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/backend/.env
 
-    - >
-      ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST}
-      "
+    - |
+      ssh -i ~/.ssh/id_ed25519 ${DEPLOY_USER}@${DEPLOY_HOST} "
       set -e
       cd ${DEPLOY_PATH}
       
       if [ ! -d .git ]; then
-        echo 'Initializing git repository...'
         git init
         git remote add origin ${CI_REPOSITORY_URL}
       fi
       
-      echo 'Pulling latest changes...'
       git fetch origin main
       git reset --hard origin/main
-      
-      echo 'Git pull completed'
       git log -1 --oneline
       
-      echo 'Starting Docker Compose...'
       docker compose up -d --build
-      
-      echo 'Container status:'
       docker compose ps
-      
-      echo 'Recent logs:'
       docker compose logs --tail=50
       "
